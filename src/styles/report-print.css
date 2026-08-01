@@ -1,0 +1,410 @@
+/* src/styles/report-print.css
+   Styling for the camp report document.
+
+   The report is written to be printed: a ledger-style document with numbered
+   sections, hairline rules and tabular figures, not a dashboard. Colour is used
+   sparingly so the pages survive a black-and-white printer.
+*/
+
+.report {
+  --report-ink: #0b0b0b;
+  --report-ink-2: #52514e;
+  --report-muted: #898781;
+  --report-rule: #e1e0d9;
+  --report-hairline: rgba(11, 11, 11, 0.1);
+  --report-accent: #2a78d6;
+  --report-surface: #ffffff;
+
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 4rem;
+  color: var(--report-ink);
+  background: var(--report-surface);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ---------------------------------------------------------------- toolbar */
+
+.report-toolbar {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.25rem 2rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.report-toolbar__hint {
+  color: var(--report-ink-2);
+  font-size: 0.8125rem;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ cover */
+
+.report-cover {
+  border-bottom: 2px solid var(--report-ink);
+  padding-bottom: 1.75rem;
+  margin-bottom: 2.5rem;
+}
+
+.report-cover__eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--report-accent);
+}
+
+.report-cover__title {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.report-cover__dates {
+  margin: 0.5rem 0 0;
+  font-size: 1.0625rem;
+  color: var(--report-ink-2);
+}
+
+.report-cover__location {
+  margin: 0.125rem 0 0;
+  color: var(--report-muted);
+  font-size: 0.9375rem;
+}
+
+.report-cover__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem;
+  margin: 1.75rem 0 0;
+}
+
+.report-cover__facts div {
+  margin: 0;
+}
+
+.report-cover__facts dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--report-muted);
+}
+
+.report-cover__facts dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-cover__sub {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--report-ink-2);
+}
+
+.report-cover__meta {
+  margin: 1.5rem 0 0;
+  font-size: 0.75rem;
+  color: var(--report-muted);
+}
+
+/* --------------------------------------------------------------- sections */
+
+.report-section {
+  margin-bottom: 2.75rem;
+}
+
+.report-section__head {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  border-bottom: 1px solid var(--report-rule);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.report-section__index {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--report-accent);
+  letter-spacing: 0.06em;
+  flex: none;
+}
+
+.report-section__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+
+.report-section__desc {
+  margin: 0.1875rem 0 0;
+  font-size: 0.875rem;
+  color: var(--report-ink-2);
+}
+
+.report-section__body > * + * {
+  margin-top: 1.25rem;
+}
+
+/* ------------------------------------------------------------ stat tiles */
+
+.report-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1px;
+  background: var(--report-rule);
+  border: 1px solid var(--report-rule);
+}
+
+.report-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.875rem 1rem;
+  background: var(--report-surface);
+}
+
+.report-stat__label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--report-muted);
+}
+
+.report-stat__value {
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.report-stat__detail {
+  font-size: 0.75rem;
+  color: var(--report-ink-2);
+}
+
+/* ---------------------------------------------------------------- tables */
+
+.report-table-wrap {
+  overflow-x: auto;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.report-table__caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--report-muted);
+  padding-bottom: 0.375rem;
+}
+
+.report-table th {
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--report-muted);
+  border-bottom: 1px solid var(--report-ink);
+  padding: 0.375rem 0.625rem;
+  white-space: nowrap;
+}
+
+.report-table td {
+  padding: 0.4375rem 0.625rem;
+  border-bottom: 1px solid var(--report-rule);
+  vertical-align: top;
+}
+
+.report-table .is-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.report-table__why {
+  color: var(--report-ink-2);
+  font-size: 0.8125rem;
+}
+
+/* ---------------------------------------------------------------- charts */
+
+.report-figure {
+  margin: 0;
+}
+
+.report-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.report-chart__tick,
+.report-chart__label,
+.report-chart__annotation {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 11px;
+  fill: var(--report-muted);
+}
+
+.report-chart__label {
+  fill: var(--report-ink-2);
+}
+
+.report-chart__value {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  fill: var(--report-ink);
+}
+
+.report-chart__inlay {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  fill: #ffffff;
+}
+
+/* The lightest ramp step needs dark text on top of it. */
+.report-chart__inlay.is-dark {
+  fill: var(--report-ink);
+}
+
+.report-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--report-ink-2);
+}
+
+.report-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.report-legend__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--report-hairline);
+  flex: none;
+}
+
+.report-legend__value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--report-ink);
+}
+
+/* -------------------------------------------------------- notes & empties */
+
+.report-note {
+  margin: 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--report-rule);
+  font-size: 0.875rem;
+  color: var(--report-ink-2);
+}
+
+.report-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--report-muted);
+  font-style: italic;
+}
+
+/* ----------------------------------------------------------------- print */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  /* App chrome has no place in the document. */
+  nav[aria-label="Sidebar"],
+  button[aria-label="Open sidebar"],
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  .report {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    font-size: 10.5pt;
+  }
+
+  /* Keep fills - browsers drop backgrounds when printing by default. */
+  .report-chart rect,
+  .report-chart polygon,
+  .report-chart polyline,
+  .report-chart circle,
+  .report-legend__swatch,
+  .report-stats {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .report-cover {
+    break-after: page;
+  }
+
+  .report-section {
+    break-inside: avoid;
+  }
+
+  .report-section__head,
+  .report-table__caption {
+    break-after: avoid;
+  }
+
+  /* Long tables repeat their headers on each page. */
+  .report-table thead {
+    display: table-header-group;
+  }
+
+  .report-table tr,
+  .report-figure,
+  .report-stat {
+    break-inside: avoid;
+  }
+
+  .report-toolbar {
+    display: none !important;
+  }
+}

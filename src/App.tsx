@@ -32,6 +32,7 @@ import RoomAllocationsPage from './pages/RoomAllocationsPage';
 import FoodPage from './pages/FoodPage';
 import FoodAllocationsPage from './pages/FoodAllocationsPage';
 import { CamperQRCodePage } from './pages/CamperQRCodePage';
+import CampReportPage from './pages/CampReportPage';
 import { Toaster } from './components/ui/toaster';
 import { PermissionGuard } from './components/auth/PermissionGuard';
 
@@ -96,6 +97,17 @@ function AppRoutes() {
           <ProtectedRoute>
             <PermissionGuard permission="financials">
               <FinancialsPage />
+            </PermissionGuard>
+          </ProtectedRoute>
+        }
+      />
+      {/* End-of-camp report (shares the financials permission) */}
+      <Route
+        path="/camps/:campId/report"
+        element={
+          <ProtectedRoute>
+            <PermissionGuard permission="financials">
+              <CampReportPage />
             </PermissionGuard>
           </ProtectedRoute>
         }

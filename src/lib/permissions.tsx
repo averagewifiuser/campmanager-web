@@ -106,6 +106,17 @@ export const getFilteredNavItems = (user: User | null, campId: string): NavItem[
       ),
     },
     {
+      label: "Camp Report",
+      to: `/camps/${campId}/report`,
+      permission: 'financials',
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path d="M9 17v-6m3 6v-10m3 10v-4" />
+          <path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+        </svg>
+      ),
+    },
+    {
       label: "Payments",
       to: `/camps/${campId}/payments`,
       permission: 'payments',

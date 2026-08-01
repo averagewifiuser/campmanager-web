@@ -30,6 +30,7 @@ import type {
   PledgeFulfillment,
   CreatePledgeFulfillmentRequest
 } from './types';
+import type { CampReport } from './report-types';
 
 // Create axios instance
 const api = axios.create({
@@ -184,6 +185,18 @@ export const campsApi = {
   
   getCampStats: async (campId: string): Promise<CampStats> => {
     const response = await api.get<ApiResponse<CampStats>>(`/camps/${campId}/stats`);
+    return response.data.data;
+  },
+};
+
+// Camp report API
+export const reportApi = {
+  /**
+   * Get the full end-of-camp analytics report.
+   * @param campId - The camp ID
+   */
+  getCampReport: async (campId: string): Promise<CampReport> => {
+    const response = await api.get<ApiResponse<CampReport>>(`/camps/${campId}/report`);
     return response.data.data;
   },
 };
