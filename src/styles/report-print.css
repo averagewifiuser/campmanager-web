@@ -44,6 +44,82 @@
   margin: 0;
 }
 
+.report-toolbar__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ----------------------------------------------------------- section picker */
+
+.report-picker {
+  max-width: 60rem;
+  margin: 0.75rem auto 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid #e1e0d9;
+  border-radius: 6px;
+  background: #ffffff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.report-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.625rem;
+}
+
+.report-picker__title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #898781;
+}
+
+.report-picker__bulk {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.report-picker__bulk button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: #2a78d6;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.report-picker__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.375rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-picker__list label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #0b0b0b;
+  cursor: pointer;
+}
+
+.report-picker__list input {
+  accent-color: #2a78d6;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
 /* ------------------------------------------------------------------ cover */
 
 .report-cover {
@@ -250,6 +326,63 @@
   font-size: 0.8125rem;
 }
 
+/* Rows outside the current screen page. Still in the DOM, and printed. */
+.report-row--offpage {
+  display: none;
+}
+
+.report-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--report-ink-2);
+}
+
+.report-pager__all {
+  color: var(--report-muted);
+}
+
+.report-pager__controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.report-pager__controls button {
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--report-rule);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--report-ink);
+  cursor: pointer;
+}
+
+.report-pager__controls button:disabled {
+  color: var(--report-muted);
+  cursor: not-allowed;
+}
+
+/* ----------------------------------------------------------- sub-sections */
+
+.report-subsection + .report-subsection {
+  margin-top: 1.5rem;
+}
+
+.report-subsection__title {
+  margin: 0 0 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 620;
+  color: var(--report-ink);
+}
+
+.report-subsection > * + * {
+  margin-top: 0.75rem;
+}
+
 /* ---------------------------------------------------------------- charts */
 
 .report-figure {
@@ -396,6 +529,20 @@
   /* Long tables repeat their headers on each page. */
   .report-table thead {
     display: table-header-group;
+  }
+
+  /* Screen pagination must never truncate the exported document. */
+  .report-row--offpage {
+    display: table-row !important;
+  }
+
+  .report-pager,
+  .report-picker {
+    display: none !important;
+  }
+
+  .report-subsection {
+    break-inside: avoid;
   }
 
   .report-table tr,

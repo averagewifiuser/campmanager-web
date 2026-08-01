@@ -66,6 +66,24 @@ export interface ReportCategory {
   checked_in: number;
 }
 
+export interface CustomFieldOption {
+  option: string;
+  count: number;
+  share: number;
+}
+
+export interface ReportCustomField {
+  field_name: string;
+  field_type: string;
+  is_required: boolean;
+  is_multi_select: boolean;
+  answered_count: number;
+  unanswered_count: number;
+  answered_rate: number;
+  options: CustomFieldOption[];
+  options_truncated: number;
+}
+
 export interface ReportChurches {
   total_churches_represented: number;
   total_churches_registered: number;
@@ -189,6 +207,7 @@ export interface CampReport {
   registration: ReportRegistration;
   demographics: ReportDemographics;
   categories: ReportCategory[];
+  custom_fields: ReportCustomField[];
   churches: ReportChurches;
   payments: ReportPayments;
   accommodation: ReportAccommodation;
