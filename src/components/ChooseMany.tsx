@@ -29,7 +29,7 @@ export function ChosenBar({ chosen, children }: { chosen: Pick<Chosen<{ id: stri
     <div role="region" aria-label="Chosen campers" className="sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-card border-2 border-section bg-white p-3 shadow-lg">
       <span aria-live="polite" className="flex-1 whitespace-nowrap px-1 text-[17px] font-extrabold">{chosen.ids.length} chosen</span>
       <IconButton label="Clear" icon={X} onClick={chosen.clear} className="md:order-last" />
-      <div className="flex w-full gap-2 md:w-auto [&>*]:flex-1 max-md:[&>*]:px-2">{children}</div>
+      <div className="flex w-full gap-2 md:w-auto md:[&>*]:whitespace-nowrap [&>*]:flex-1 max-md:[&>*]:px-2">{children}</div>
     </div>
   )
 }

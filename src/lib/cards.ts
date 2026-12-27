@@ -28,12 +28,30 @@ export function cardPlace(index: number) {
   }
 }
 
+/** Where the dark parts of a QR code go, as [x, y, width] in squares. Shapes print sharper than a picture and are far quicker to make. */
+function qrStrips(text: string): { across: number; strips: [number, number, number][] } {
+  const { size, data } = QRCode.create(text).modules
+  const strips: [number, number, number][] = []
+  for (let at = 0; at < data.length; at += 1) {
+    const [x, y] = [at % size, Math.floor(at / size)]
+    const last = strips[strips.length - 1]
+    if (!data[at]) continue
+    if (last && last[1] === y && last[0] + last[2] === x) last[2] += 1
+    else strips.push([x, y, 1])
+  }
+  return { across: size, strips }
+}
+
 export async function saveCardsPdf(campName: string, campers: OnCard[]) {
   const { default: JsPdf } = await import("jspdf")
-  const pdf = new JsPdf("portrait", "mm", "a4")
+  const pdf = new JsPdf({ unit: "mm", format: "a4", compress: true })
   for (const [index, camper] of campers.entries()) {
     const { page, x, y } = cardPlace(index)
-    if (page > 0 && index % (PAGE.across * PAGE.down) === 0) pdf.addPage()
+    if (page > 0 && index % (PAGE.across * PAGE.down) === 0) {
+      pdf.addPage()
+      // A thousand cards take a few seconds, so let the page breathe between sheets
+      await new Promise((done) => setTimeout(done))
+    }
     const middle = x + CELL.width / 2
     const write = (text: string, down: number, size: number, style = "normal") => {
       pdf.setFont("helvetica", style).setFontSize(size)
@@ -41,7 +59,9 @@ export async function saveCardsPdf(campName: string, campers: OnCard[]) {
     }
     pdf.setDrawColor(201, 210, 219).rect(x, y, CELL.width, CELL.height)
     write(campName, 6, 8, "bold")
-    pdf.addImage(await qrPicture(camper), "PNG", middle - QR_MM / 2, y + 12, QR_MM, QR_MM, undefined, "FAST")
+    const { across, strips } = qrStrips(cardText(camper))
+    const square = QR_MM / across
+    for (const [left, down, wide] of strips) pdf.rect(middle - QR_MM / 2 + left * square, y + 12 + down * square, wide * square, square, "F")
     write(fullName(camper), 49, 9, "bold")
     write(`Code ${camper.camper_code}`, 58, 9)
     write(camper.category_name ?? "", 64, 7)

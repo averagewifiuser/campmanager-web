@@ -131,9 +131,10 @@ function NotFound({ search }: { search: string }) {
 
 /** Many people share a name, so each line has what tells them apart. */
 function Match({ camper, ...saving }: { camper: CamperRow } & Marking) {
+  const camp = useCamp()
   return (
-    <Row end={<ArrivalButton camper={camper} {...saving} />}>
-      <div className="font-semibold">{fullName(camper)}</div>
+    <Row end={camper.has_checked_in ? <ArrivalBadge camper={camper} /> : <ArrivalButton camper={camper} {...saving} />}>
+      <Link to={camp.to(`people/${camper.id}`)} className="block font-semibold hover:underline">{fullName(camper)}</Link>
       <div className="text-[13px] text-sub">{camper.camper_code}, {sexAndAge(camper)}, {camper.church_name}</div>
       {camper.outstanding_balance > 0 && <BalanceBadge camper={camper} />}
     </Row>
@@ -147,11 +148,10 @@ function useMustPay(camper: CamperRow) {
 
 function ArrivalButton({ camper, mark, busyId, big }: { camper: CamperRow; big?: boolean } & Marking) {
   const mustPay = useMustPay(camper)
-  const name = big ? undefined : fullName(camper)
   const busy = busyId === camper.id
   if (camper.status !== "registered") return big ? null : <ArrivalBadge camper={camper} />
-  if (camper.has_checked_in) return <Button kind="quiet" icon={Undo2} aria-label={name && `Undo ${name}`} busy={busy} onClick={() => mark(camper, false)}>Undo</Button>
-  return <Button big={big} icon={Check} aria-label={name && `Check in ${name}`} busy={busy} disabled={mustPay} onClick={() => mark(camper, true)}>Check in</Button>
+  if (camper.has_checked_in) return <Button kind="quiet" icon={Undo2} busy={busy} onClick={() => mark(camper, false)}>Undo</Button>
+  return <Button big={big} icon={Check} aria-label={big ? undefined : `Check in ${fullName(camper)}`} busy={busy} disabled={mustPay} onClick={() => mark(camper, true)}>Check in</Button>
 }
 
 function ArrivalCard({ camper, ...saving }: { camper: CamperRow } & Marking) {

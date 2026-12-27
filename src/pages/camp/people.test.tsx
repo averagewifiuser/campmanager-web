@@ -142,11 +142,14 @@ describe("the check-in desk", () => {
   it("finds people while typing, says how many there really are, and reaches the rest", async () => {
     server.on(`PATCH /camps/registrations/p2/checkin`, null)
     const { user } = open(`${CAMP}/people/desk`, manager)
-    server.on(DESK, pageOf([camper(), camper({ id: "p2", surname: "Kofi", camper_code: "KOF222" })], 39, 1, 10))
+    server.on(DESK, pageOf([camper(), camper({ id: "p2", surname: "Kofi", camper_code: "KOF222" }), camper({ id: "p3", surname: "Esi", has_checked_in: true })], 39, 1, 10))
     await user.type(await screen.findByLabelText(BOX), "mensah")
     expect(await screen.findByText("39 people match")).toBeVisible()
     expect(server.count(DESK)).toBe(1)
     expect(screen.getByText("KOF222, Female, 16, Bethel")).toBeVisible()
+    // One wrong tap in a long list must not undo an arrival
+    expect(screen.getByText("Arrived", { selector: ".badge" })).toBeVisible()
+    expect(screen.queryByRole("button", { name: /Undo/ })).toBeNull()
     await press(user, "Next")
     await waitFor(() => expect(server.last(DESK)?.params).toEqual({ q: "mensah", page: 2, per_page: 10 }))
     await user.selectOptions(screen.getByLabelText("Church"), "Bethel")
@@ -197,7 +200,7 @@ describe("a whole church arriving", () => {
   it("checks in everyone across pages with one button, and names who was held back", async () => {
     const everyone = Array.from({ length: 60 }, (_, at) => camper({ id: `p${at}`, surname: `Ama${at}` }))
     server.on(`GET ${CAMP}/registrations`, ({ params }: { params: Record<string, unknown> }) => (params.per_page === 200 ? pageOf(everyone) : pageOf(everyone.slice(0, 50), 60, 1, 50)))
-    server.on(TOGETHER, { changed: 59, skipped: [{ id: "p3", name: "Ama3 Mensah", reason: "still owes GHS 300.00" }] })
+    server.on(TOGETHER, { changed: ["p0", "p1"], skipped: [{ id: "p3", name: "Ama3 Mensah", reason: "still owes GHS 300.00" }] })
     const { user } = open(`${CAMP}/people/churches/ch1`, volunteer("check_in"))
     await press(user, "Choose all 60")
     await user.click(await screen.findByLabelText(/Ama7 Mensah/))
@@ -207,11 +210,14 @@ describe("a whole church arriving", () => {
     const sent = server.sent(TOGETHER)[0] as { registration_ids: string[]; has_checked_in: boolean }
     expect([sent.registration_ids.length, sent.registration_ids.includes("p7"), sent.has_checked_in]).toEqual([59, false, true])
     expect(server.last(`GET ${CAMP}/registrations`)?.params).toMatchObject({ church_id: "ch1", checked_in: false })
-    await user.click(box.getByRole("button", { name: "OK" }))
+    await user.click(box.getByRole("button", { name: "Close" }))
     expect(screen.queryByRole("region", { name: "Chosen campers" })).toBeNull()
+    // Undo covers only the people this press changed, not everyone who was ticked
+    await press(user, "Undo")
+    await waitFor(() => expect(server.last(TOGETHER)?.body).toEqual({ registration_ids: ["p0", "p1"], has_checked_in: false }))
   })
   it("can undo a church checked in by mistake", async () => {
-    server.on(TOGETHER, { changed: 1, skipped: [] })
+    server.on(TOGETHER, { changed: ["p1"], skipped: [] })
     const { user } = open(`${CAMP}/people/churches/ch1`, manager)
     await press(user, "Arrived")
     await user.click(await screen.findByLabelText(/Ama Mensah/))

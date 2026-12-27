@@ -41,7 +41,7 @@ function Churches({ churches }: { churches: ChurchProgress[] }) {
 
 const COLUMNS: Column<ChurchProgress>[] = [
   { head: "Church", cell: (one) => <span className="font-semibold">{one.name}</span> },
-  { head: "Arrived", isPlain: true, cell: (one) => <div className="w-44"><Bar label={`${one.arrived} of ${one.registered}`} value={one.arrived === one.registered ? "All here" : `${one.registered - one.arrived} to come`} part={one.arrived} whole={one.registered} /></div> },
+  { head: "Arrived", isPlain: true, isWide: true, cell: (one) => <div className="md:w-44"><Bar label={`${one.arrived} of ${one.registered}`} value={one.arrived === one.registered ? "All here" : `${one.registered - one.arrived} to come`} part={one.arrived} whole={one.registered} /></div> },
   { head: "No room", isPlain: true, cell: (one) => (one.without_room > 0 ? <Badge tone="teal">{one.without_room} no room</Badge> : null) },
   { head: "Owes", isPlain: true, cell: (one) => (one.owing > 0 ? <Badge tone="warn">{one.owing} owe</Badge> : null) },
   { cell: (one) => <Link to={one.id} aria-label={`Open ${one.name}`} className={buttonClass("quiet", false, "w-touch px-0")}><ChevronRight size={18} aria-hidden /></Link> },

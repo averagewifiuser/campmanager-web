@@ -3,13 +3,12 @@ import QRCode from "qrcode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { camper } from "@/test/data"
 import { server } from "@/test/server"
-import { cardText, emailCard, qrPicture, saveCardsPdf } from "./cards"
+import { emailCard, qrPicture, saveCardsPdf } from "./cards"
 
-const pdf = vi.hoisted(() => ({ addPage: vi.fn(), addImage: vi.fn(), save: vi.fn(), text: vi.fn(), rect: vi.fn() }))
+const pdf = vi.hoisted(() => ({ addPage: vi.fn(), save: vi.fn(), text: vi.fn(), rect: vi.fn() }))
 vi.mock("jspdf", () => ({
   default: class {
     addPage = pdf.addPage
-    addImage = pdf.addImage
     save = pdf.save
     text = pdf.text
     rect = pdf.rect
@@ -20,32 +19,32 @@ vi.mock("jspdf", () => ({
   },
 }))
 
-it("makes a QR code a phone camera can read back", () => {
-  const { modules } = QRCode.create(cardText({ id: "p1", camper_code: "ABC123" }), {})
-  const scale = 4
-  const side = (modules.size + 8) * scale
-  const pixels = new Uint8ClampedArray(side * side * 4).fill(255)
-  for (let at = 0; at < side * side; at++) {
-    const [row, column] = [Math.floor(at / side / scale) - 4, Math.floor((at % side) / scale) - 4]
-    if (row >= 0 && column >= 0 && row < modules.size && column < modules.size && modules.get(row, column)) pixels.fill(0, at * 4, at * 4 + 3)
+type Box = [x: number, y: number, width: number, height: number, fill?: "F"]
+const drawn = () => pdf.rect.mock.calls as Box[]
+
+/** The first sheet as a camera would see it. */
+function photograph(dotsPerMm = 8) {
+  const [width, height] = [60 * dotsPerMm, 80 * dotsPerMm]
+  const pixels = new Uint8ClampedArray(width * height * 4).fill(255)
+  for (const [x, y, wide, tall] of drawn().filter((box) => box[4] === "F")) {
+    for (let row = Math.round(y * dotsPerMm); row < Math.round((y + tall) * dotsPerMm); row++) {
+      for (let at = Math.round(x * dotsPerMm); at < Math.round((x + wide) * dotsPerMm); at++) pixels.fill(0, (row * width + at) * 4, (row * width + at) * 4 + 3)
+    }
   }
-  expect(JSON.parse(jsQR(pixels, side, side)!.data)).toMatchObject({ camperId: "p1", camperCode: "ABC123" })
-})
+  return jsQR(pixels, width, height)
+}
 
 describe("printing", () => {
+  beforeEach(() => vi.clearAllMocks())
+  it("prints a QR code a phone camera can read back", async () => {
+    await saveCardsPdf("Easter", [camper()])
+    expect(JSON.parse(photograph()!.data)).toEqual({ camperId: "p1", camperCode: "ABC123", type: "camper_identification" })
+  })
   it("starts a new sheet after sixteen cards", async () => {
     await saveCardsPdf("Easter", Array.from({ length: 17 }, (_, at) => camper({ id: `p${at}`, camper_code: `C${at}` })))
-    expect([pdf.rect.mock.calls.length, pdf.addPage.mock.calls.length]).toEqual([17, 1])
+    expect([drawn().filter((box) => box[4] !== "F").length, pdf.addPage.mock.calls.length]).toEqual([17, 1])
     expect(pdf.text.mock.calls.some(([lines]) => lines[0] === "Code C16")).toBe(true)
     expect(pdf.save).toHaveBeenCalledWith("Easter cards.pdf")
-  })
-  it("squeezes the pictures, which are 270 KB each otherwise", async () => {
-    const { default: JsPdf } = await vi.importActual<typeof import("jspdf")>("jspdf")
-    await saveCardsPdf("Easter", [camper()])
-    const real = new JsPdf()
-    type Picture = [data: string, kind: string, x: number, y: number, width: number, height: number, alias?: string, squeeze?: "FAST"]
-    real.addImage(...(pdf.addImage.mock.lastCall as Picture))
-    expect(real.output("arraybuffer").byteLength).toBeLessThan(50_000)
   })
 })
 

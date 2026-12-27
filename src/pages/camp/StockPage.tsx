@@ -26,7 +26,7 @@ export function StockPage() {
     { head: "Kind", cell: (item) => KINDS.find(([key]) => key === item.inventory_type)?.[1] },
     { head: "Price", cell: (item) => money(item.cost) },
     { head: "In stock", cell: (item) => item.quantity },
-    { head: "Status", cell: (item) => <StockBadge left={item.quantity} /> },
+    { head: "Status", isPlain: true, cell: (item) => <StockBadge left={item.quantity} /> },
     { cell: (item) => <Button kind="line" aria-label={`Edit ${item.name}`} onClick={() => setEditing(item)}>Edit</Button> },
   ]
   return (

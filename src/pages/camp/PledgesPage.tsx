@@ -55,7 +55,7 @@ function PledgeList({ pledges, onOpen }: { pledges: Pledge[]; onOpen: (id: strin
   const columns: Column<Pledge>[] = [
     { head: "Camper", cell: (pledge) => <Person name={pledge.camper_name} detail={`Code ${pledge.camper_code}`} /> },
     { head: "Pledged", cell: (pledge) => money(pledge.amount) },
-    { head: "Progress", isPlain: true, cell: (pledge) => <div className="w-40 max-w-full"><Bar label={money(pledge.fulfilled_amount)} value="received" part={Number(pledge.fulfilled_amount)} whole={Number(pledge.amount)} /></div> },
+    { head: "Progress", isPlain: true, isWide: true, cell: (pledge) => <div className="md:w-40"><Bar label={money(pledge.fulfilled_amount)} value="received" part={Number(pledge.fulfilled_amount)} whole={Number(pledge.amount)} /></div> },
     { head: "Status", isPlain: true, cell: (pledge) => <PledgeState pledge={pledge} /> },
     { cell: (pledge) => <Button kind="line" aria-label={`Open the pledge from ${pledge.camper_name}`} onClick={() => onOpen(pledge.id)}>Open</Button> },
   ]

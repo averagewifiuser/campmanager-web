@@ -43,7 +43,7 @@ const columns = (rows: WaitlistEntry[]): Column<WaitlistEntry>[] => [
   { head: "Phone", cell: (entry) => entry.phone },
   { head: "Joined", cell: (entry) => dayAndTime(entry.joined_list_at) },
   { head: "Link", cell: (entry) => entry.link_name ?? "General form" },
-  { head: "Status", cell: (entry) => STATUS[entry.status](entry) },
+  { head: "Status", isPlain: true, cell: (entry) => STATUS[entry.status](entry) },
   { cell: (entry) => <Actions entry={entry} /> },
 ]
 

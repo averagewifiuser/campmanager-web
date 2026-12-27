@@ -4,6 +4,8 @@ export interface Toast {
   id: number
   text: string
   isError?: boolean
+  /** Offers to take it back. The message then stays until it is closed. */
+  undo?: () => void
 }
 
 let toasts: Toast[] = []

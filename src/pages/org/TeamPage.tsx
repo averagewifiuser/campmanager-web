@@ -29,8 +29,8 @@ export function TeamPage() {
   const chosen = team.data?.find((member) => member.id === open)
   const columns: Column<TeamMember>[] = [
     { head: "Person", cell: (member) => <Person name={member.full_name} detail={member.phone ?? member.email} tone="blue" /> },
-    { head: "Job", cell: (member) => <Jobs member={member} /> },
-    { head: "Status", cell: (member) => (member.is_invited ? <Badge tone="warn" icon={Clock}>Invited</Badge> : <Badge tone="ok" icon={Check}>Active</Badge>) },
+    { head: "Job", isPlain: true, cell: (member) => <Jobs member={member} /> },
+    { head: "Status", isPlain: true, cell: (member) => (member.is_invited ? <Badge tone="warn" icon={Clock}>Invited</Badge> : <Badge tone="ok" icon={Check}>Active</Badge>) },
     { cell: (member) => <Button kind="line" aria-label={`Manage ${member.full_name}`} onClick={() => setOpen(member.id)}>Manage</Button> },
   ]
   return (

@@ -1,11 +1,12 @@
 /** Small pieces about campers, shared by the pages that list them. */
 import { Check, Clock, X } from "lucide-react"
+import type { ReactNode } from "react"
 import { fullName, money } from "@/lib/format"
 import type { CamperRow } from "@/lib/types"
 import { Badge, Person, StateBadge } from "./ui/kit"
 
-export function CamperName({ camper }: { camper: CamperRow }) {
-  return <Person name={fullName(camper)} detail={`Code ${camper.camper_code}`} />
+export function CamperName({ camper, more }: { camper: CamperRow; more?: ReactNode }) {
+  return <Person name={fullName(camper)} detail={<>Code {camper.camper_code}{more}</>} />
 }
 
 export function BalanceBadge({ camper }: { camper: CamperRow }) {

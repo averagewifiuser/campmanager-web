@@ -43,7 +43,7 @@ export function LinksPage() {
     { head: "Used", cell: (link) => (link.usage_limit ? `${link.usage_count} of ${link.usage_limit}` : link.usage_count) },
     { head: "Closes", cell: (link) => (link.expires_at ? day(link.expires_at) : "With the camp") },
     { head: "Fee", cell: (link) => (link.fee === null ? "Camp fee" : money(link.fee)) },
-    { head: "Status", cell: (link) => STATES[linkState(link, new Date())] },
+    { head: "Status", isPlain: true, cell: (link) => STATES[linkState(link, new Date())] },
     { cell: (link) => <div className="flex flex-wrap justify-end gap-2">{share(link.name, link.link_token)}<Button kind="line" aria-label={`Edit ${link.name}`} onClick={() => setEditing(link)}>Edit</Button></div> },
   ]
   return (

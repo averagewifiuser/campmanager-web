@@ -93,10 +93,10 @@ async function exportCampers(path: string, name: string, filters: object) {
 }
 
 const COLUMNS: Column<CamperRow>[] = [
-  { head: "Camper", cell: (camper) => <CamperName camper={camper} /> },
+  { head: "Camper", cell: (camper) => <CamperName camper={camper} more={<span className="md:hidden">, {camper.church_name}</span>} /> },
   { head: "Details", isExtra: true, cell: (camper) => <span>{sexAndAge(camper)}<span className="block text-[13px] text-sub">{camper.category_name}</span></span> },
-  { head: "Church", isPlain: true, cell: (camper) => camper.church_name },
-  { head: "Room", cell: (camper) => camper.room ?? "None" },
+  { head: "Church", isExtra: true, cell: (camper) => camper.church_name },
+  { head: "Room", isPlain: true, cell: (camper) => camper.room ?? "No room" },
   { head: "Payment", isPlain: true, cell: (camper) => <BalanceBadge camper={camper} /> },
   { head: "Arrival", isPlain: true, cell: (camper) => <ArrivalBadge camper={camper} /> },
   {

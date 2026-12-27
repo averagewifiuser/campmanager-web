@@ -9,6 +9,8 @@ export interface Column<T> {
   cell: (row: T) => ReactNode
   /** Clear without its heading, so phones leave the heading out. */
   isPlain?: boolean
+  /** Gets a line of its own on phones. */
+  isWide?: boolean
   /** Left out on phones: the row's own page has it. */
   isExtra?: boolean
 }
@@ -47,6 +49,6 @@ export function Table<T extends { id: string }>({ label, columns, rows, empty, t
   )
 }
 
-function cellClass<T>({ head, isExtra }: Column<T>, at: number) {
-  return cn(at === 0 && "cell-name", !head && "cell-action", isExtra && "max-md:hidden") || undefined
+function cellClass<T>({ head, isExtra, isWide }: Column<T>, at: number) {
+  return cn(at === 0 && "cell-name", !head && "cell-action", isExtra && "max-md:hidden", isWide && "max-md:basis-full") || undefined
 }

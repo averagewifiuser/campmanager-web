@@ -47,7 +47,7 @@ export function CamperTicks({ title, filters, chosen, empty, picksChurch }: Prop
           <>
             {data.length === 0 && <Empty title={q || church ? "Nobody matches" : empty} />}
             <ChooseMany page={data} total={pagination.total} filters={wanted} chosen={chosen} />
-            <div className="max-h-[60vh] overflow-y-auto">{data.map((camper) => <CamperTick key={camper.id} camper={camper} chosen={chosen} />)}</div>
+            <div className="max-h-[60vh] overflow-y-auto">{data.map((camper) => <CamperTick key={camper.id} camper={camper} chosen={chosen} showsChurch={picksChurch} />)}</div>
             <Pager page={Math.min(page, Math.max(Math.ceil(pagination.total / PER_PAGE), 1))} perPage={PER_PAGE} total={pagination.total} onPage={setPage} />
           </>
         )}
@@ -56,12 +56,12 @@ export function CamperTicks({ title, filters, chosen, empty, picksChurch }: Prop
   )
 }
 
-function CamperTick({ camper, chosen }: { camper: CamperRow; chosen: Ticks }) {
+function CamperTick({ camper, chosen, showsChurch }: { camper: CamperRow; chosen: Ticks; showsChurch?: boolean }) {
   const owes = camper.outstanding_balance > 0 && `, owes ${money(camper.outstanding_balance)}`
   return (
     <Tick
       className="border-t border-hair py-1.5" checked={chosen.has(camper.id)} onChange={() => chosen.toggle(camper)}
-      label={<b>{fullName(camper)}</b>} hint={<>{camper.camper_code}, {sexAndAge(camper)}, {camper.church_name}{owes}</>}
+      label={<b>{fullName(camper)}</b>} hint={<>{camper.camper_code}, {sexAndAge(camper)}{showsChurch && `, ${camper.church_name}`}{owes}</>}
     />
   )
 }

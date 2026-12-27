@@ -50,7 +50,7 @@ export function Tile({ value, label, tone, icon: Icon }: { value: ReactNode; lab
 
 export function Badge({ children, tone, icon: Icon }: { children: ReactNode; tone: Tone; icon?: LucideIcon }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-extrabold", TONES[tone])}>
+    <span className={cn("badge inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-extrabold", TONES[tone])}>
       {Icon && <Icon size={14} aria-hidden />}
       {children}
     </span>
@@ -70,7 +70,7 @@ const tabClass = (on: boolean) => cn(
 export function TabLinks({ items, label }: { items: { to: string; label: string }[]; label: string }) {
   if (items.length < 2) return null
   return (
-    <nav aria-label={label} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
+    <nav aria-label={label} className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:py-1 md:flex-wrap md:px-0">
       {items.map((item) => (
         <NavLink key={item.to} to={item.to} end className={({ isActive }) => tabClass(isActive)}>{item.label}</NavLink>
       ))}
@@ -126,7 +126,7 @@ export function Bar({ label, value, part, whole, className = "bg-section" }: { l
 export function Person({ name, detail, tone = "purple" }: { name: string; detail?: ReactNode; tone?: Tone }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <div aria-hidden className={cn("flex h-[38px] w-[38px] flex-none items-center justify-center rounded-full text-[13px] font-extrabold", TONES[tone])}>{initials(name)}</div>
+      <div aria-hidden className={cn("face flex h-[38px] w-[38px] flex-none items-center justify-center rounded-full text-[13px] font-extrabold", TONES[tone])}>{initials(name)}</div>
       <div className="min-w-0 text-left">
         <div className="break-words text-[15px] font-semibold">{name}</div>
         {detail && <div className="text-[13px] font-normal text-sub">{detail}</div>}

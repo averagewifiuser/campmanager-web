@@ -64,7 +64,7 @@
     }
     /* The name and its button on one line, then everything else in a line of short facts. */
     .data-table tbody tr {
-      @apply flex flex-wrap items-center gap-x-3 gap-y-0.5 py-2;
+      @apply flex flex-wrap items-center gap-x-2 gap-y-0.5 py-1;
     }
     .data-table tbody tr::after {
       content: "";
@@ -74,7 +74,14 @@
       @apply border-t-0 pt-0;
     }
     .data-table td {
-      @apply order-3 min-w-0 p-0 text-sm;
+      @apply order-3 min-w-0 p-0 text-[13px];
+    }
+    .data-table .badge {
+      @apply px-1.5 py-0.5 text-xs;
+    }
+    .data-table .badge svg,
+    .data-table .face {
+      @apply hidden;
     }
     .data-table .cell-tick {
       @apply order-1;

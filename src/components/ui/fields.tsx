@@ -68,10 +68,12 @@ export function Tick({ label, hint, className, ...input }: Pick<Shared, "hint"> 
   return (
     <label className={cn("flex min-h-touch min-w-touch cursor-pointer items-center gap-2.5 text-[15px]", className)}>
       <input type="checkbox" className="h-5 w-5 flex-none accent-[var(--section)]" {...input} />
-      <span className="min-w-0">
-        {label}
-        {hint && <span className="block text-[13px] text-sub">{hint}</span>}
-      </span>
+      {label && (
+        <span className="min-w-0">
+          {label}
+          {hint && <span className="block text-[13px] text-sub">{hint}</span>}
+        </span>
+      )}
     </label>
   )
 }
