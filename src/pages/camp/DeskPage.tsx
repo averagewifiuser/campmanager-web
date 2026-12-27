@@ -26,7 +26,7 @@ export function DeskPage() {
       <Columns
         main={<>
           <Card title="Find a camper">
-            <CodeBox label="Code, name or phone" placeholder="For example 4821" action="Find" busy={found.isFetching} onSubmit={setSearch} />
+            <CodeBox label="Code, name or phone" placeholder="For example ROB693" action="Find" busy={found.isFetching} onSubmit={setSearch} />
           </Card>
           {search ? <Load from={found}>{(campers) => <Matches campers={campers} search={search} />}</Load> : <Hint>Scan a camper card, or type a code and press Enter. Press / to jump to the box.</Hint>}
         </>}

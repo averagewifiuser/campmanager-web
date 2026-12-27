@@ -113,8 +113,7 @@ const actions = (onOpen: (open: Open) => void): Column<LedgerEntry> => ({
   cell: (entry) => (
     <div className="flex justify-end gap-2">
       <IconButton label={`Correct ${entry.reference_number}`} icon={Pencil} onClick={() => onOpen({ kind: "edit", entry })} />
-      {/* Fees are undone from the payment, so the camper's balance changes with the ledger */}
-      {entry.transaction_category !== "camp_payment" && <IconButton label={`Delete ${entry.reference_number}`} icon={Trash2} onClick={() => onOpen({ kind: "delete", entry })} />}
+      {!entry.from_payment && <IconButton label={`Delete ${entry.reference_number}`} icon={Trash2} onClick={() => onOpen({ kind: "delete", entry })} />}
     </div>
   ),
 })

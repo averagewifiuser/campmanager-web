@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { IconButton } from "@/components/ui/button"
 import { usePageTitle } from "@/hooks/usePageTitle"
+import { cn } from "@/lib/utils"
 import { useMenu } from "./menu-context"
 
 interface Props {
@@ -28,9 +29,9 @@ export function Page({ title, actions, back, children }: Props) {
             <ArrowLeft size={18} aria-hidden />{back.label}
           </Link>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className={cn("flex-wrap items-center justify-between gap-3", actions ? "flex" : "contents md:flex")}>
           <h1 className="sr-only text-[28px] font-extrabold leading-tight md:not-sr-only">{title}</h1>
-          {actions && <div className="flex w-full flex-wrap gap-3 md:w-auto print:hidden [&>*]:flex-1 md:[&>*]:flex-none">{actions}</div>}
+          {actions && <div className="flex w-full flex-wrap gap-3 md:w-auto print:hidden [&>*]:flex-1 [&>*]:whitespace-nowrap md:[&>*]:flex-none">{actions}</div>}
         </div>
         {children}
       </div>

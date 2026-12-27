@@ -43,9 +43,10 @@ export function EntryForm({ entry, onClose }: { entry?: LedgerEntry; onClose: ()
   return (
     <FormDialog title={entry ? `Correct ${entry.reference_number}` : "Add an entry"} action={entry ? "Save correction" : "Add entry"} save={save} onClose={onClose} onSubmit={handleSubmit((input) => save.mutate(input))}>
       {!entry && <Hint>Camp fees and pledges add themselves here. Use this for everything else.</Hint>}
+      {entry?.from_payment && <Hint>A camper payment made this entry. To change the amount, void the payment and record it again.</Hint>}
       <FieldRow>
-        <Select label="Type" options={TYPES} {...register("transaction_type")} />
-        <Field label="Amount (GHS)" type="number" inputMode="decimal" min="0.01" step="0.01" error={errors.amount} {...register("amount", { ...needed, min: { value: 0.01, message: "Enter more than zero" } })} />
+        <Select label="Type" options={entry?.from_payment ? TYPES.slice(0, 1) : TYPES} {...register("transaction_type")} />
+        <Field label="Amount (GHS)" type="number" readOnly={entry?.from_payment} inputMode="decimal" min="0.01" step="0.01" error={errors.amount} {...register("amount", { ...needed, min: { value: 0.01, message: "Enter more than zero" } })} />
       </FieldRow>
       <Field label="What was it for?" error={errors.description} {...register("description", needed)} />
       <FieldRow>

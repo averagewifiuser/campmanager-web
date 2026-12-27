@@ -45,7 +45,7 @@ function CamperCode({ onSent }: { onSent: (code: string) => void }) {
     <form noValidate onSubmit={handleSubmit((input) => send.mutate(input))} className="flex flex-col gap-4">
       <PublicTitle>Find my registration</PublicTitle>
       <p>Enter your camper code. We will send a one-time code to the phone you registered with.</p>
-      <Field label="Camper code" placeholder="For example 4821" autoComplete="off" hint="It is in the text we sent when you registered. If you lost it, ask the camp organisers." error={errors.code} {...register("code", { required: "Fill this in" })} />
+      <Field label="Camper code" placeholder="For example ROB693" autoComplete="off" hint="It is in the text we sent when you registered. If you lost it, ask the camp organisers." error={errors.code} {...register("code", { required: "Fill this in" })} />
       <Problem error={send.error} />
       <Button type="submit" big busy={send.isPending}>Continue</Button>
       <Hint>Working at the camp? <Link to="/login" className="font-semibold text-section underline">Staff sign-in</Link></Hint>

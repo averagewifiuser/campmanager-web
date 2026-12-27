@@ -23,7 +23,7 @@ export function CampFields({ form }: { form: UseFormReturn<CampInput> }) {
         <FieldRow>
           <Field label="Places" type="number" inputMode="numeric" min={1} error={errors.capacity} {...register("capacity", { ...needed, valueAsNumber: true, min: { value: 1, message: "At least 1" } })} />
           <Field label="Fee (GHS)" type="number" inputMode="decimal" min={0} step="0.01" error={errors.base_fee} {...register("base_fee", { ...needed, min: { value: 0, message: "Cannot be below zero" } })} />
-          <Field label="Registration closes" type="date" error={errors.closes} {...register("closes", { ...needed, validate: (value, all) => value <= all.end_date || "Choose a day before the camp ends" })} />
+          <Field label="Registration closes" type="date" error={errors.closes} {...register("closes", { ...needed, validate: (value, all) => value <= all.start_date || "Choose the day the camp starts, or earlier" })} />
         </FieldRow>
       </Card>
     </>

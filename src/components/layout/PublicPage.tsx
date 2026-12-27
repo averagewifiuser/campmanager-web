@@ -15,8 +15,8 @@ export function PublicPage({ title, detail, organisation, children }: Props) {
   usePageTitle(title)
   return (
     <div className="min-h-dvh" style={organisation && ({ "--section": organisation.colour } as CSSProperties)}>
-      <header className="bg-section px-5 py-[18px] text-white">
-        <div className="mx-auto flex max-w-xl items-center gap-3">
+      <header className="bg-section py-[18px] text-white">
+        <div className="mx-auto flex max-w-xl items-center gap-3 px-5">
           {organisation?.logo_url && <img src={API_URL + organisation.logo_url} alt={organisation.name} className="h-12 w-12 flex-none rounded-lg bg-white object-contain p-1" />}
           <div className="min-w-0">
             <div className="break-words text-xl font-extrabold">{title}</div>

@@ -254,6 +254,8 @@ export interface LedgerEntry {
   received_by: string
   recorded_by: string | null
   approved_by: string | null
+  /** Made by a camper payment, so it is undone by voiding that payment */
+  from_payment: boolean
   delete_reason?: string | null
   deleted_by?: string | null
   deleted_at?: string | null

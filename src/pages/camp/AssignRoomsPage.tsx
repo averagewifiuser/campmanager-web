@@ -41,6 +41,7 @@ export function AssignRoomsPage() {
     setRoomId(undefined)
     setFilters({ sex: next, camper: undefined })
   }
+  const ready = room !== undefined && chosen.length > 0
   const tooMany = room !== undefined && chosen.length > room.available_capacity
   return (
     <Page title="Assign rooms">
@@ -52,8 +53,8 @@ export function AssignRoomsPage() {
           <Load from={rooms}>{(rows) => <RoomPicker rooms={rows} sex={sex} value={roomId} onPick={setRoomId} />}</Load>
           <Notice tone="blue" icon={Check}>This does not check anyone in.</Notice>
           {tooMany && <Notice tone="warn">Only {count(room.available_capacity, "bed is", "beds are")} free there.</Notice>}
-          <Button icon={BedDouble} className="sticky bottom-3" busy={save.isPending} disabled={!room || chosen.length === 0 || tooMany} onClick={() => save.mutate()}>
-            {room && chosen.length > 0 ? `Put ${count(chosen.length, "camper")} in ${roomName(room)}` : "Choose campers and a room"}
+          <Button icon={BedDouble} className={ready ? "sticky bottom-3" : ""} busy={save.isPending} disabled={!ready || tooMany} onClick={() => save.mutate()}>
+            {ready ? `Put ${count(chosen.length, "camper")} in ${roomName(room)}` : "Choose campers and a room"}
           </Button>
         </Card>
       </div>

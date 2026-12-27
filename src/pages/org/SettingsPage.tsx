@@ -50,7 +50,8 @@ function SettingsForm({ base, settings }: { base: string; settings: Organisation
     <form id={FORM} noValidate onSubmit={handleSubmit((input) => save.mutate(input))} className="flex flex-col gap-5">
       <Card title="Organisation">
         <Field label="Name" error={errors.name} {...register("name", { required: "Fill this in", minLength: { value: 2, message: "At least 2 letters" } })} />
-        <div role="group" aria-label="Main colour" className="flex flex-wrap items-end gap-3">
+        <div role="group" aria-labelledby="main-colour" className="flex flex-wrap items-end gap-3">
+          <span id="main-colour" className="w-full text-[13px] font-semibold">Main colour</span>
           {COLOURS.map(([colour, name]) => (
             <button
               key={colour} type="button" aria-label={name} title={name} aria-pressed={chosen === colour} onClick={() => setValue("colour", colour)}

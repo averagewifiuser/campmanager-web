@@ -35,7 +35,7 @@ export function ServePage() {
         main={<>
           <div aria-live="assertive">{serve.data && <Answer key={serve.submittedAt} answer={serve.data} />}</div>
           <Card title="Next person">
-            <CodeBox label="Camper code" placeholder="For example 4821" action="Serve" busy={serve.isPending} onSubmit={(text) => serve.mutate(text)} />
+            <CodeBox label="Camper code" placeholder="For example ROB693" action="Serve" busy={serve.isPending} onSubmit={(text) => serve.mutate(text)} />
             <Scanner onScan={(text) => serve.mutate(text)} />
           </Card>
         </>}
