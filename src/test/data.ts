@@ -1,5 +1,5 @@
 /** Made-up records in the shapes the API sends. */
-import type { Camp, CamperDetail, MyCamp, Permission, SignUpForm, User } from "@/lib/types"
+import type { Camp, CamperDetail, Category, LedgerEntry, Meal, MyCamp, Overview, Payment, Permission, Room, SignUpForm, User } from "@/lib/types"
 
 export const CAMP = "/camps/c1"
 export const myCamp: MyCamp = {
@@ -37,3 +37,25 @@ export const signUpForm: SignUpForm = {
     { id: "q2", field_name: "Workshops", field_type: "checkbox", is_required: false, options: ["Music", "Media"], order: 1 },
   ],
 }
+
+export const overview: Overview = {
+  capacity: 120, places_left: 55, registered: 65, checked_in: 20, pending: 2, waiting: 3, churches: 4, without_room: 5, beds: 80, day: "2026-12-27",
+  meals: [], sessions: [], newest: [camper()], money: { expected: 19500, received: 12000, owing: 7500, campers_owing: 25 },
+}
+export const rice: Meal = { id: "m1", name: "Jollof rice", category: "lunch", vendor: "Auntie Akos", date: "2026-12-27", quantity: 70, served: 20, left: 50 }
+export const payment = (changes: Partial<Payment> = {}): Payment => ({
+  id: "pay1", amount: 300, payment_date: "2026-12-02T10:00:00", payment_channel: "momo", payment_reference: "PAY-1", recorded_by: "Efua Mensah",
+  is_void: false, void_reason: null, registrations: [{ id: "p1", camper_name: "Ama Mensah" }], ...changes,
+})
+export const entry = (changes: Partial<LedgerEntry> = {}): LedgerEntry => ({
+  id: "e1", amount: "250.00", transaction_type: "expense", transaction_category: "camp_expense", date: "2026-12-03T00:00:00", description: "Bus hire",
+  reference_number: "TX-1", payment_method: "check", received_by: "Kofi", recorded_by: "Efua Mensah", approved_by: null, from_payment: false, ...changes,
+})
+export const room = (changes: Partial<Room> = {}): Room => ({
+  id: "r1", hostel_name: "Hostel A", block: null, room_number: "1", room_gender: "female", room_capacity: 4, extra_beds: 0, is_special_room: false,
+  is_damaged: false, misc_info: null, current_occupancy: 3, available_capacity: 1, is_full: false, ...changes,
+})
+export const categories: Category[] = [
+  { id: "youth", name: "Youth", discount_amount: "0", discount_percentage: "0", is_default: true },
+  { id: "child", name: "Children", discount_amount: "0", discount_percentage: "50", is_default: false },
+]

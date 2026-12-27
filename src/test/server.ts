@@ -38,6 +38,8 @@ export const server = {
   },
   /** What was sent to a route, oldest first. */
   sent: (route: string) => server.asked.filter((one) => `${one.method} ${one.path}` === route).map((one) => one.body),
+  /** The latest request to a route. */
+  last: (route: string) => [...server.asked].reverse().find((one) => `${one.method} ${one.path}` === route),
   count: (route: string) => server.sent(route).length,
 }
 

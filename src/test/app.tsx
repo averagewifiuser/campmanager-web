@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { ReactNode } from "react"
 import { MemoryRouter, useLocation } from "react-router-dom"
@@ -38,3 +38,11 @@ export function open(path: string, who?: User) {
   }
   return show(<AppRoutes />, path)
 }
+
+export type Person = ReturnType<typeof show>["user"]
+/** Press a button once it is there. */
+export const press = async (user: Person, name: string | RegExp) => user.click(await screen.findByRole("button", { name }))
+/** The open dialog. */
+export const dialog = async () => within(await screen.findByRole("dialog"))
+/** One row of a table or list, by a word in it. */
+export const rowOf = async (text: string) => within((await screen.findByText(text)).closest<HTMLElement>("tr")!)

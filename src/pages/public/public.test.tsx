@@ -166,7 +166,7 @@ describe("a camper's own record", () => {
     await press(user, "Open my registration")
     expect(await screen.findByText("Ama Mensah")).toBeVisible()
     expect(server.sent("POST /register/otp/verify")).toEqual([{ camper_code: "ABC123", otp_code: "123456" }])
-    expect(server.asked.at(-1)?.token).toBe("camper")
+    expect(server.last("GET /register/registration/p1")?.token).toBe("camper")
     expect(await screen.findByAltText(/QR code/)).toHaveAttribute("src", "data:image/png;base64,AAAA")
     for (const text of ["GHS 300 still to pay of GHS 300", "Mobile money", "Not assigned yet", "Bible study", "Bring a pen"]) expect(screen.getByText(text)).toBeVisible()
     await press(user, "Close my registration")
@@ -208,7 +208,7 @@ describe("a camper's own record", () => {
     server.on("GET /register/registration/p1", mine(changes))
     open("/my-registration")
     expect(await screen.findByText(text)).toBeVisible()
-    if (changes.status === "cancelled") expect(screen.queryByRole("link", { name: "Edit" })).toBeNull()
+    if ("status" in changes && changes.status === "cancelled") expect(screen.queryByRole("link", { name: "Edit" })).toBeNull()
   })
 
   it("starts again when the session has run out, or there is none", async () => {
