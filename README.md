@@ -1,69 +1,41 @@
-# React + TypeScript + Vite
+# CampManager web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The CampManager web app, for camp staff and for campers. React, TypeScript, Vite and Tailwind. It needs the `campmanager-api` server, and the two are released together.
 
-Currently, two official plugins are available:
+## Run it on your computer
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+pnpm install
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+It opens at `http://localhost:5173` and calls the server at `http://localhost:5000`. To use another server, put its address in `.env` as `VITE_API_BASE_URL`. The address is fixed when the app is built, so set it before building a release.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Check it
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+pnpm lint
+pnpm type-check
+pnpm test
+pnpm build
+```
+
+Tests run against a pretend server in `src/test/server.ts`. No real data is touched.
+
+## Find your way around
+
+| Where | What |
+|---|---|
+| `src/routes.tsx` | Every page and its address, and where old addresses now lead |
+| `src/pages/public/` | What campers and parents see |
+| `src/pages/camp/` | The pages inside a camp |
+| `src/pages/org/` | Camps, team, churches and settings |
+| `src/components/ui/` | The shared buttons, fields, lists and dialogs |
+| `src/lib/access.ts` | Which pages each person is shown |
+| `src/hooks/useData.ts` | Reading from and saving to the server |
+
+## Keep to these
+
+- **Colours, type and spacing** come from the names in `tailwind.config.cjs` and `src/index.css`. The main colour is set by each organisation, so never write a colour into a page.
+- **Every page works at 390px wide.** Anything that can be pressed is at least 44px high.
+- **Hiding a page is not protection.** The server decides who may do what. Its rules are in `docs/access-and-money-rules.md` in the API repository.

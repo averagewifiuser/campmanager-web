@@ -205,7 +205,7 @@ export function Pager({ page, perPage, total, onPage }: PagerProps) {
   if (total <= perPage) return <Hint>{count(total, "result")}</Hint>
   const last = Math.ceil(total / perPage)
   const step = (to: number, text: string) => (
-    <button type="button" disabled={to < 1 || to > last} onClick={() => onPage(to)} className="min-h-10 rounded-control border border-control bg-white px-3 text-sm font-semibold disabled:opacity-50">{text}</button>
+    <button type="button" disabled={to < 1 || to > last} onClick={() => onPage(to)} className="min-h-touch rounded-control border border-control bg-white px-3 text-sm font-semibold disabled:opacity-50">{text}</button>
   )
   return (
     <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3">
