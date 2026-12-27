@@ -36,7 +36,7 @@ export function Review({ form, door, offer, people, onEdit, onAdd, onRemove, onD
   const save = useSave((payer: PayerInput) => publicApi.post<Receipt>(`/register/${door}`, {
     people: people.map(detailsFrom), ...(offer && { offer }),
     ...(isGroup && { payer_name: payer.payer_name, payer_phone: payer.payer_phone, group_name: payer.group_name || null }),
-  }), { onDone, showsOwnError: true })
+  }), { onDone, showsOwnError: true, keepsPage: true })
   const categoryOf = (person: PersonInput) => form.categories.find((one) => one.id === person.category_id)
   const total = people.reduce((sum, person) => sum + Number(categoryOf(person)?.price ?? 0), 0)
   return (

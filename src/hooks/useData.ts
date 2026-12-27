@@ -39,18 +39,20 @@ interface SaveOptions<Result, Input> {
   onDone?: (result: Result, input: Input) => void
   /** Forms show their own problem beside the button; everything else uses a message. */
   showsOwnError?: boolean
+  /** Set when nothing on screen can change, or reading it again would fail: an offered place works once. */
+  keepsPage?: boolean
 }
 
 /** Change something, then read everything on screen again so no number is left out of date. */
 export function useSave<Input = void, Result = unknown>(
   send: (input: Input) => Promise<Result>,
-  { done, onDone, showsOwnError }: SaveOptions<Result, Input> = {},
+  { done, onDone, showsOwnError, keepsPage }: SaveOptions<Result, Input> = {},
 ) {
   const queries = useQueryClient()
   return useMutation({
     mutationFn: send,
     onSuccess: (result, input) => {
-      void queries.invalidateQueries()
+      if (!keepsPage) void queries.invalidateQueries()
       if (done) toast({ text: typeof done === "string" ? done : done(result, input) })
       onDone?.(result, input)
     },
