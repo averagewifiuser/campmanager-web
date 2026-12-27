@@ -43,8 +43,8 @@ describe("printing", () => {
     const { default: JsPdf } = await vi.importActual<typeof import("jspdf")>("jspdf")
     await saveCardsPdf("Easter", [camper()])
     const real = new JsPdf()
-    const [picture, kind, ...place] = pdf.addImage.mock.lastCall as Parameters<typeof real.addImage>
-    real.addImage(picture, kind, ...(place as [number, number, number, number]))
+    type Picture = [data: string, kind: string, x: number, y: number, width: number, height: number, alias?: string, squeeze?: "FAST"]
+    real.addImage(...(pdf.addImage.mock.lastCall as Picture))
     expect(real.output("arraybuffer").byteLength).toBeLessThan(50_000)
   })
 })
