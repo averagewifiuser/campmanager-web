@@ -1,8 +1,8 @@
-// src/components/report/DemographicsSection.tsx
 import React from "react";
 import type { ReportDemographics } from "@/lib/report-types";
 import { CategorySplitChart } from "./charts/CategorySplitChart";
-import { Empty, Note, Section, Table, number, percent, titleCase } from "./ReportShell";
+import { number, percent, titleCase } from "@/lib/report-format";
+import { Empty, Note, Section, Table } from "./ReportShell";
 
 interface Props {
   demographics: ReportDemographics;

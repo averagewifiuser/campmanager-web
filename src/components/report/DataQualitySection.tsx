@@ -1,7 +1,7 @@
-// src/components/report/DataQualitySection.tsx
 import React from "react";
 import type { ReportDataQuality, ReportPayments } from "@/lib/report-types";
-import { Section, Table, number } from "./ReportShell";
+import { number } from "@/lib/report-format";
+import { Section, Table } from "./ReportShell";
 
 interface Props {
   quality: ReportDataQuality;

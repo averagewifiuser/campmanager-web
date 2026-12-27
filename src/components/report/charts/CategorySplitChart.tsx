@@ -1,7 +1,6 @@
-// src/components/report/charts/CategorySplitChart.tsx
 import React from "react";
 
-const SERIES = "#2a78d6";
+const SERIES = "#7A5C00";
 
 interface Props {
   data: { label: string; value: number }[];

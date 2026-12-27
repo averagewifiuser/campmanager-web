@@ -1,8 +1,8 @@
-// src/components/report/CustomFieldsSection.tsx
 import React from "react";
 import type { ReportCustomField } from "@/lib/report-types";
 import { CategorySplitChart } from "./charts/CategorySplitChart";
-import { Empty, Note, Section, Table, number, percent } from "./ReportShell";
+import { number, percent } from "@/lib/report-format";
+import { Empty, Note, Section, Table } from "./ReportShell";
 
 interface Props {
   fields: ReportCustomField[];

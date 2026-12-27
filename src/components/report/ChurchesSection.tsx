@@ -1,8 +1,8 @@
-// src/components/report/ChurchesSection.tsx
 import React from "react";
 import type { ReportChurches } from "@/lib/report-types";
 import { CategorySplitChart } from "./charts/CategorySplitChart";
-import { Empty, Note, Section, Table, currency, number } from "./ReportShell";
+import { currency, number } from "@/lib/report-format";
+import { Empty, Note, Section, Table } from "./ReportShell";
 
 interface Props {
   churches: ReportChurches;
@@ -33,7 +33,7 @@ export const ChurchesSection: React.FC<Props> = ({ churches, index }) => {
             {churches.by_church.map((row) => (
               <tr key={`${row.name}-${row.district ?? ""}`}>
                 <td>{row.name}</td>
-                <td>{row.district ?? "—"}</td>
+                <td>{row.district ?? "Not given"}</td>
                 <td className="is-numeric">{number(row.count)}</td>
                 <td className="is-numeric">{number(row.checked_in)}</td>
                 <td className="is-numeric">{currency(row.collected)}</td>

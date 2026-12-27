@@ -1,8 +1,8 @@
-// src/components/report/CategoriesSection.tsx
 import React from "react";
 import type { ReportCategory } from "@/lib/report-types";
 import { CategorySplitChart } from "./charts/CategorySplitChart";
-import { Empty, Note, Section, Table, currency, number, percent } from "./ReportShell";
+import { currency, number, percent } from "@/lib/report-format";
+import { Empty, Note, Section, Table } from "./ReportShell";
 
 interface Props {
   categories: ReportCategory[];

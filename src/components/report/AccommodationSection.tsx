@@ -1,18 +1,8 @@
-// src/components/report/AccommodationSection.tsx
 import React from "react";
 import type { ReportAccommodation } from "@/lib/report-types";
 import { OccupancyChart } from "./charts/OccupancyChart";
-import {
-  Empty,
-  Note,
-  Section,
-  Stat,
-  StatRow,
-  Table,
-  number,
-  percent,
-  titleCase,
-} from "./ReportShell";
+import { number, percent, titleCase } from "@/lib/report-format";
+import { Empty, Note, Section, Stat, StatRow, Table } from "./ReportShell";
 
 interface Props {
   accommodation: ReportAccommodation;

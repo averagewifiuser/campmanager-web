@@ -1,147 +1,46 @@
-/* src/styles/report-print.css
-   Styling for the camp report document.
-
-   The report is written to be printed: a ledger-style document with numbered
-   sections, hairline rules and tabular figures, not a dashboard. Colour is used
-   sparingly so the pages survive a black-and-white printer.
-*/
+/* The camp report. Cards on screen, plain pages with hairline rules on paper. */
 
 .report {
-  --report-ink: #0b0b0b;
-  --report-ink-2: #52514e;
-  --report-muted: #898781;
-  --report-rule: #e1e0d9;
-  --report-hairline: rgba(11, 11, 11, 0.1);
-  --report-accent: #2a78d6;
+  --report-ink: theme("colors.ink");
+  --report-ink-2: theme("colors.sub");
+  --report-muted: theme("colors.sub");
+  --report-rule: theme("colors.line");
+  --report-hairline: theme("colors.line");
+  --report-accent: var(--section);
   --report-surface: #ffffff;
 
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 2.5rem 2rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 64rem;
   color: var(--report-ink);
-  background: var(--report-surface);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 15px;
   line-height: 1.55;
 }
 
-/* ---------------------------------------------------------------- toolbar */
-
-.report-toolbar {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1.25rem 2rem 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.report-toolbar__hint {
-  color: var(--report-ink-2);
-  font-size: 0.8125rem;
-  margin: 0;
-}
-
-.report-toolbar__actions {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-/* ----------------------------------------------------------- section picker */
-
-.report-picker {
-  max-width: 60rem;
-  margin: 0.75rem auto 0;
-  padding: 0.875rem 1rem;
-  border: 1px solid #e1e0d9;
-  border-radius: 6px;
-  background: #ffffff;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-
-.report-picker__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.625rem;
-}
-
-.report-picker__title {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #898781;
-}
-
-.report-picker__bulk {
-  display: flex;
-  gap: 0.75rem;
-}
-
-.report-picker__bulk button {
-  background: none;
-  border: none;
-  padding: 0;
-  font: inherit;
-  font-size: 0.8125rem;
-  color: #2a78d6;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-.report-picker__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.375rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.report-picker__list label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  color: #0b0b0b;
-  cursor: pointer;
-}
-
-.report-picker__list input {
-  accent-color: #2a78d6;
-  width: 1rem;
-  height: 1rem;
-  flex: none;
-}
-
 /* ------------------------------------------------------------------ cover */
 
-.report-cover {
-  border-bottom: 2px solid var(--report-ink);
-  padding-bottom: 1.75rem;
-  margin-bottom: 2.5rem;
+.report-cover,
+.report-section {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--report-rule);
+  border-radius: theme("borderRadius.card");
+  background: var(--report-surface);
 }
 
-.report-cover__eyebrow {
-  margin: 0 0 0.75rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--report-accent);
+.report-cover__lead {
+  margin: 0.75rem 0 0;
+  max-width: 40rem;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.3;
 }
 
 .report-cover__title {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 2.75rem);
-  font-weight: 650;
-  letter-spacing: -0.025em;
+  font-size: 1.0625rem;
+  font-weight: 800;
   line-height: 1.1;
 }
 
@@ -169,10 +68,8 @@
 }
 
 .report-cover__facts dt {
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--report-muted);
 }
 
@@ -191,15 +88,11 @@
 
 .report-cover__meta {
   margin: 1.5rem 0 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--report-muted);
 }
 
 /* --------------------------------------------------------------- sections */
-
-.report-section {
-  margin-bottom: 2.75rem;
-}
 
 .report-section__head {
   display: flex;
@@ -211,19 +104,17 @@
 }
 
 .report-section__index {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--report-accent);
-  letter-spacing: 0.06em;
   flex: none;
 }
 
 .report-section__title {
   margin: 0;
   font-size: 1.25rem;
-  font-weight: 620;
-  letter-spacing: -0.015em;
+  font-weight: 800;
 }
 
 .report-section__desc {
@@ -241,9 +132,7 @@
 .report-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 1px;
-  background: var(--report-rule);
-  border: 1px solid var(--report-rule);
+  gap: 0.75rem;
 }
 
 .report-stat {
@@ -251,14 +140,13 @@
   flex-direction: column;
   gap: 0.125rem;
   padding: 0.875rem 1rem;
-  background: var(--report-surface);
+  border-radius: 12px;
+  background: theme("colors.page");
 }
 
 .report-stat__label {
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--report-muted);
 }
 
@@ -266,11 +154,10 @@
   font-size: 1.375rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
 }
 
 .report-stat__detail {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--report-ink-2);
 }
 
@@ -289,20 +176,16 @@
 .report-table__caption {
   caption-side: top;
   text-align: left;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--report-muted);
   padding-bottom: 0.375rem;
 }
 
 .report-table th {
   text-align: left;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--report-muted);
   border-bottom: 1px solid var(--report-ink);
   padding: 0.375rem 0.625rem;
@@ -353,16 +236,18 @@
 
 .report-pager__controls button {
   font: inherit;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--report-rule);
-  border-radius: 4px;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid theme("colors.control");
+  border-radius: theme("borderRadius.control");
+  font-weight: 600;
   background: #ffffff;
   color: var(--report-ink);
   cursor: pointer;
 }
 
 .report-pager__controls button:disabled {
-  color: var(--report-muted);
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -375,7 +260,7 @@
 .report-subsection__title {
   margin: 0 0 0.625rem;
   font-size: 0.9375rem;
-  font-weight: 620;
+  font-weight: 800;
   color: var(--report-ink);
 }
 
@@ -399,7 +284,6 @@
 .report-chart__tick,
 .report-chart__label,
 .report-chart__annotation {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 11px;
   fill: var(--report-muted);
 }
@@ -409,7 +293,6 @@
 }
 
 .report-chart__value {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -417,7 +300,6 @@
 }
 
 .report-chart__inlay {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -472,7 +354,6 @@
   margin: 0;
   font-size: 0.875rem;
   color: var(--report-muted);
-  font-style: italic;
 }
 
 /* ----------------------------------------------------------------- print */
@@ -483,23 +364,22 @@
     margin: 14mm;
   }
 
-  /* App chrome has no place in the document. */
-  nav[aria-label="Sidebar"],
-  button[aria-label="Open sidebar"],
-  .no-print {
-    display: none !important;
-  }
-
   html,
   body {
     background: #ffffff !important;
   }
 
   .report {
+    display: block;
     max-width: none;
-    margin: 0;
-    padding: 0;
     font-size: 10.5pt;
+  }
+
+  .report-cover,
+  .report-section {
+    margin-bottom: 9mm;
+    padding: 0;
+    border: 0;
   }
 
   /* Keep fills - browsers drop backgrounds when printing by default. */
@@ -511,10 +391,6 @@
   .report-stats {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-  }
-
-  .report-cover {
-    break-after: page;
   }
 
   .report-section {
@@ -536,8 +412,7 @@
     display: table-row !important;
   }
 
-  .report-pager,
-  .report-picker {
+  .report-pager {
     display: none !important;
   }
 
@@ -549,9 +424,5 @@
   .report-figure,
   .report-stat {
     break-inside: avoid;
-  }
-
-  .report-toolbar {
-    display: none !important;
   }
 }

@@ -1,52 +1,5 @@
-// src/components/report/ReportShell.tsx
-// Shared building blocks for the camp report document.
-// Numbers are the content here, so everything numeric is set in tabular figures.
+/** The building blocks of the camp report. */
 import React from "react";
-
-export const currency = (value: number | null | undefined): string => {
-  const amount = Number(value ?? 0);
-  try {
-    return new Intl.NumberFormat("en-GH", {
-      style: "currency",
-      currency: "GHS",
-      minimumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `GH₵${amount.toFixed(2)}`;
-  }
-};
-
-export const number = (value: number | null | undefined): string =>
-  new Intl.NumberFormat("en-GH").format(Number(value ?? 0));
-
-export const percent = (value: number | null | undefined): string =>
-  `${Number(value ?? 0).toFixed(1)}%`;
-
-export const longDate = (value: string | null | undefined): string => {
-  if (!value) return "—";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return "—";
-  return parsed.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-};
-
-export const shortDate = (value: string | null | undefined): string => {
-  if (!value) return "—";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return "—";
-  return parsed.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-};
-
-/** Turn snake_case / lowercase enum values into readable label text. */
-export const titleCase = (value: string | null | undefined): string => {
-  if (!value) return "Unspecified";
-  return value
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
-};
 
 interface SectionProps {
   index: number;
@@ -160,10 +113,10 @@ export const Table: React.FC<TableProps> = ({
       </table>
 
       {paginated && (
-        <div className="report-pager no-print">
+        <div className="report-pager">
           <span className="report-pager__status">
-            Showing {start + 1}–{Math.min(end, rows.length)} of {rows.length}
-            <span className="report-pager__all"> · all {rows.length} are included in the PDF</span>
+            {start + 1} to {Math.min(end, rows.length)} of {rows.length}
+            <span className="report-pager__all">. The PDF has them all.</span>
           </span>
           <span className="report-pager__controls">
             <button

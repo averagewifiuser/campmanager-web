@@ -1,4 +1,3 @@
-// src/components/report/charts/PaymentStatusChart.tsx
 import React from "react";
 
 /**
@@ -8,9 +7,9 @@ import React from "react";
  * (Validated: monotone lightness, adjacent ΔL >= 0.06, light end 2.11:1 on white.)
  */
 const STEPS = [
-  { key: "fully", label: "Fully paid", fill: "#1c5cab" },
-  { key: "partial", label: "Part paid", fill: "#3987e5" },
-  { key: "unpaid", label: "Not paid", fill: "#86b6ef" },
+  { key: "fully", label: "Fully paid", fill: "#146B3A" },
+  { key: "partial", label: "Part paid", fill: "#37805A" },
+  { key: "unpaid", label: "Not paid", fill: "#A9D3BB" },
 ] as const;
 
 interface Props {

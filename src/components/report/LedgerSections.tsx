@@ -1,4 +1,3 @@
-// src/components/report/LedgerSections.tsx
 // The four short money-and-supplies sections. One component per report section;
 // grouped in one file because each is a compact ledger table.
 import React from "react";
@@ -8,18 +7,8 @@ import type {
   ReportInventory,
   ReportPledges,
 } from "@/lib/report-types";
-import {
-  Empty,
-  Note,
-  Section,
-  Stat,
-  StatRow,
-  Table,
-  currency,
-  number,
-  percent,
-  titleCase,
-} from "./ReportShell";
+import { currency, number, percent, titleCase } from "@/lib/report-format";
+import { Empty, Note, Section, Stat, StatRow, Table } from "./ReportShell";
 
 export const PledgesSection: React.FC<{ pledges: ReportPledges; index: number }> = ({
   pledges,

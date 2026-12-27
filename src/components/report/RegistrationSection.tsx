@@ -1,8 +1,8 @@
-// src/components/report/RegistrationSection.tsx
 import React from "react";
 import type { ReportRegistration, ReportSummary } from "@/lib/report-types";
 import { RegistrationCurveChart } from "./charts/RegistrationCurveChart";
-import { Empty, Note, Row, Section, Table, longDate, number, percent } from "./ReportShell";
+import { longDate, number, percent } from "@/lib/report-format";
+import { Empty, Note, Row, Section, Table } from "./ReportShell";
 
 interface Props {
   registration: ReportRegistration;

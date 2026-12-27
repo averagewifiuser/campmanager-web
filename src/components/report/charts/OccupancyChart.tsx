@@ -1,8 +1,7 @@
-// src/components/report/charts/OccupancyChart.tsx
 import React from "react";
 
-const FILL = "#2a78d6";
-const TRACK = "#e1e0d9";
+const FILL = "#0F6E6E";
+const TRACK = "#E6EAEE";
 
 interface Props {
   data: { label: string; beds: number; allocated: number }[];

@@ -1,19 +1,8 @@
-// src/components/report/PaymentsSection.tsx
 import React from "react";
 import type { ReportPayments } from "@/lib/report-types";
 import { PaymentStatusChart } from "./charts/PaymentStatusChart";
-import {
-  Empty,
-  Note,
-  Section,
-  Stat,
-  StatRow,
-  Table,
-  currency,
-  number,
-  percent,
-  titleCase,
-} from "./ReportShell";
+import { currency, number, percent, titleCase } from "@/lib/report-format";
+import { Empty, Note, Section, Stat, StatRow, Table } from "./ReportShell";
 
 interface Props {
   payments: ReportPayments;

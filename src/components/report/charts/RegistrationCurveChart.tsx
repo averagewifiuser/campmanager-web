@@ -1,12 +1,11 @@
-// src/components/report/charts/RegistrationCurveChart.tsx
 import React from "react";
 import type { RegistrationByDate } from "@/lib/report-types";
-import { shortDate } from "../ReportShell";
+import { shortDate } from "@/lib/report-format";
 
-const SERIES = "#2a78d6";
-const GRID = "#e1e0d9";
-const AXIS = "#c3c2b7";
-const MUTED = "#898781";
+const SERIES = "#6B3FA0";
+const GRID = "#E6EAEE";
+const AXIS = "#C9D2DB";
+const MUTED = "#4A5A6A";
 
 interface Props {
   data: RegistrationByDate[];

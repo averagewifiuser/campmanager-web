@@ -1,7 +1,7 @@
-// src/components/report/SummarySection.tsx
 import React from "react";
 import type { ReportSummary } from "@/lib/report-types";
-import { Section, Stat, StatRow, currency, number, percent } from "./ReportShell";
+import { currency, number, percent } from "@/lib/report-format";
+import { Section, Stat, StatRow } from "./ReportShell";
 
 export const SummarySection: React.FC<{ summary: ReportSummary; index: number }> = ({
   summary,
