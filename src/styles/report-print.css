@@ -343,7 +343,7 @@
 /* -------------------------------------------------------- notes & empties */
 
 .report-note {
-  margin: 0;
+  margin: 0.75rem 0 0;
   padding-left: 0.75rem;
   border-left: 2px solid var(--report-rule);
   font-size: 0.875rem;
