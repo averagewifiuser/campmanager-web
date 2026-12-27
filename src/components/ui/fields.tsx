@@ -64,9 +64,9 @@ export function Select({ label, hint, error, quietLabel, className, options, bla
   )
 }
 
-export function Tick({ label, hint, className, ...input }: Omit<Shared, "error" | "quietLabel"> & ComponentProps<"input">) {
+export function Tick({ label, hint, className, ...input }: Pick<Shared, "hint"> & { label?: ReactNode } & ComponentProps<"input">) {
   return (
-    <label className={cn("flex min-h-touch cursor-pointer items-center gap-2.5 text-[15px]", className)}>
+    <label className={cn("flex min-h-touch min-w-touch cursor-pointer items-center gap-2.5 text-[15px]", className)}>
       <input type="checkbox" className="h-5 w-5 flex-none accent-[var(--section)]" {...input} />
       <span className="min-w-0">
         {label}

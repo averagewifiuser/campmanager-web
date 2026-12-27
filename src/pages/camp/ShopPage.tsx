@@ -1,5 +1,6 @@
 import { Check, Clock, Minus, PackageCheck, Pencil, Plus, ShoppingBag, Trash2, X } from "lucide-react"
 import { useState } from "react"
+import { SearchField } from "@/components/SearchField"
 import { SectionTabs } from "@/components/layout/CampLayout"
 import { Page } from "@/components/layout/Page"
 import { Button, IconButton } from "@/components/ui/button"
@@ -14,7 +15,6 @@ import { dayAndTime, money } from "@/lib/format"
 import { basketTotal } from "@/lib/money"
 import type { Sale, StockItem } from "@/lib/types"
 
-const PER_PAGE = 10
 type View = "all" | "waiting"
 
 export function ShopPage() {
@@ -53,12 +53,14 @@ function Totals({ sales }: { sales: Sale[] }) {
 
 function Sales({ sales, items, onEdit }: { sales: Sale[]; items: StockItem[]; onEdit: (sale: Sale) => void }) {
   const [view, setView] = useState<View>("all")
-  const matches = view === "all" ? sales : sales.filter((sale) => !sale.is_item_supplied)
-  const { rows, pager } = useSlices(matches, PER_PAGE)
+  const [text, setText] = useState("")
+  const matches = sales.filter((sale) => (view === "all" || !sale.is_item_supplied) && (sale.camper_name ?? "").toLowerCase().includes(text.trim().toLowerCase()))
+  const { rows, pager } = useSlices(matches)
   return (
     <Card title="Recent sales">
       <Choices label="Show" options={[["all", "All"], ["waiting", "Not collected"]]} value={view} onChange={setView} />
-      {rows.length === 0 && <Empty title={view === "all" ? "No sales yet" : "Everything has been collected"} />}
+      <SearchField label="Search" placeholder="Who bought it" value={text} onChange={setText} />
+      {rows.length === 0 && <Empty title={text.trim() ? "No sale matches" : view === "all" ? "No sales yet" : "Everything has been collected"} />}
       {rows.map((sale) => <SaleRow key={sale.id} sale={sale} items={items} onEdit={() => onEdit(sale)} />)}
       <Pager {...pager} />
     </Card>

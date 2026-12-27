@@ -199,22 +199,35 @@ export interface PagerProps {
   perPage: number
   total: number
   onPage: (page: number) => void
+  /** Leave out where the number shown is fixed. */
+  onPerPage?: (perPage: number) => void
 }
 
-export function Pager({ page, perPage, total, onPage }: PagerProps) {
-  if (total <= perPage) return <Hint>{count(total, "result")}</Hint>
+const PAGE_SIZES = [25, 50, 100]
+const pagerControl = "min-h-touch rounded-control border border-control bg-white px-3 text-sm font-semibold disabled:opacity-50"
+
+export function Pager({ page, perPage, total, onPage, onPerPage }: PagerProps) {
+  if (total <= Math.min(perPage, PAGE_SIZES[0])) return <Hint>{count(total, "result")}</Hint>
   const last = Math.ceil(total / perPage)
-  const step = (to: number, text: string) => (
-    <button type="button" disabled={to < 1 || to > last} onClick={() => onPage(to)} className="min-h-touch rounded-control border border-control bg-white px-3 text-sm font-semibold disabled:opacity-50">{text}</button>
-  )
   return (
     <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3">
-      <Hint>{(page - 1) * perPage + 1} to {Math.min(page * perPage, total)} of {total}</Hint>
-      <div className="flex items-center gap-2">
-        {step(page - 1, "Previous")}
-        <span className="text-sm font-semibold">Page {page} of {last}</span>
-        {step(page + 1, "Next")}
+      <div className="flex items-center gap-3">
+        <Hint>{(page - 1) * perPage + 1} to {Math.min(page * perPage, total)} of {total}</Hint>
+        {onPerPage && (
+          <select aria-label="How many to show" className={pagerControl} value={perPage} onChange={(event) => onPerPage(Number(event.target.value))}>
+            {PAGE_SIZES.map((size) => <option key={size} value={size}>Show {size}</option>)}
+          </select>
+        )}
       </div>
+      {last > 1 && (
+        <div className="flex items-center gap-2">
+          <button type="button" className={pagerControl} disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
+          <select aria-label="Page" className={pagerControl} value={page} onChange={(event) => onPage(Number(event.target.value))}>
+            {Array.from({ length: last }, (_, at) => <option key={at} value={at + 1}>Page {at + 1} of {last}</option>)}
+          </select>
+          <button type="button" className={pagerControl} disabled={page >= last} onClick={() => onPage(page + 1)}>Next</button>
+        </div>
+      )}
     </nav>
   )
 }

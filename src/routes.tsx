@@ -27,6 +27,8 @@ const SettingsPage = page(() => import("./pages/org/SettingsPage"), "SettingsPag
 
 const OverviewPage = page(() => import("./pages/camp/OverviewPage"), "OverviewPage")
 const PeoplePage = page(() => import("./pages/camp/PeoplePage"), "PeoplePage")
+const ByChurchPage = page(() => import("./pages/camp/ByChurchPage"), "ByChurchPage")
+const ChurchPage = page(() => import("./pages/camp/ChurchPage"), "ChurchPage")
 const DeskPage = page(() => import("./pages/camp/DeskPage"), "DeskPage")
 const GroupsPage = page(() => import("./pages/camp/GroupsPage"), "GroupsPage")
 const WaitlistPage = page(() => import("./pages/camp/WaitlistPage"), "WaitlistPage")
@@ -99,7 +101,11 @@ const campPages = (
       <Route path="people/new" element={<CamperFormPage />} />
       <Route path="people/:camperId/edit" element={<CamperFormPage />} />
     </Route>
-    <Route element={<Only needs={["registrations", "check_in"]} />}><Route path="people/desk" element={<DeskPage />} /></Route>
+    <Route element={<Only needs={["registrations", "check_in"]} />}>
+      <Route path="people/desk" element={<DeskPage />} />
+      <Route path="people/churches" element={<ByChurchPage />} />
+      <Route path="people/churches/:churchId" element={<ChurchPage />} />
+    </Route>
     <Route element={<Only needs={["registrations", "payments"]} />}><Route path="people/groups" element={<GroupsPage />} /></Route>
     <Route element={<Only needs={["registrations", "check_in", "payments", "pledges", "purchases", "room_allocations", "food_allocations"]} />}>
       <Route path="people/:camperId" element={<CamperPage />} />

@@ -27,7 +27,7 @@ export function StockPage() {
     { head: "Price", cell: (item) => money(item.cost) },
     { head: "In stock", cell: (item) => item.quantity },
     { head: "Status", cell: (item) => <StockBadge left={item.quantity} /> },
-    { cell: (item) => <Button kind="line" className="max-md:w-full" aria-label={`Edit ${item.name}`} onClick={() => setEditing(item)}>Edit</Button> },
+    { cell: (item) => <Button kind="line" aria-label={`Edit ${item.name}`} onClick={() => setEditing(item)}>Edit</Button> },
   ]
   return (
     <Page title="Stock" actions={<Button icon={Plus} onClick={() => setEditing("new")}>Add item</Button>}>

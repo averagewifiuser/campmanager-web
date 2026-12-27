@@ -31,6 +31,7 @@ export const SECTIONS: Section[] = [
     key: "people", label: "People", icon: Users, colour: "#6B3FA0", tabs: [
       { label: "Registrations", path: "people", needs: ["registrations"] },
       { label: "Check-in desk", path: "people/desk", needs: ["registrations", "check_in"] },
+      { label: "By church", path: "people/churches", needs: ["registrations", "check_in"] },
       { label: "Groups", path: "people/groups", needs: ["registrations", "payments"] },
       { label: "Waitlist", path: "people/waitlist", needs: ["registrations"] },
     ],

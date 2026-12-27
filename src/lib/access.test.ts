@@ -26,7 +26,7 @@ describe("which pages are offered", () => {
     expect(tabsFor(as("registrations"), sectionOf("setup"))).toEqual([])
   })
   it("hides the tabs of a section that belong to someone else", () => {
-    expect(tabsFor(as("check_in"), sectionOf("people")).map((tab) => tab.label)).toEqual(["Check-in desk"])
+    expect(tabsFor(as("check_in"), sectionOf("people")).map((tab) => tab.label)).toEqual(["Check-in desk", "By church"])
   })
 })
 

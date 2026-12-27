@@ -19,6 +19,20 @@ describe("rooms", () => {
     expect((await rowOf("Hostel A, Room 2")).getByText("Out of use")).toBeVisible()
     expect((await rowOf("Hostel A, Room 1")).getByText("1 free")).toBeVisible()
   })
+  it("narrows the list by hostel and free space", async () => {
+    server.on(`GET ${CAMP}/rooms`, [room(), room({ id: "r2", room_number: "2", is_full: true }), room({ id: "r3", hostel_name: "Hostel B", current_occupancy: 0 }), room({ id: "r4", hostel_name: "Hostel B", room_number: "4", is_damaged: true })])
+    const { user } = open(`${CAMP}/rooms`, manager)
+    const shown = () => screen.getAllByRole("button", { name: /^Open Hostel/ }).map((one) => one.getAttribute("aria-label"))
+    await user.selectOptions(await screen.findByLabelText("Space"), "Has free beds")
+    expect(shown()).toEqual(["Open Hostel A, Room 1", "Open Hostel B, Room 1"])
+    await user.selectOptions(screen.getByLabelText("Space"), "Empty")
+    expect(shown()).toEqual(["Open Hostel B, Room 1"])
+    await user.selectOptions(screen.getByLabelText("Space"), "")
+    await user.selectOptions(screen.getByLabelText("Hostel"), "Hostel B")
+    expect(shown()).toEqual(["Open Hostel B, Room 1", "Open Hostel B, Room 4"])
+    await press(user, "Clear filters")
+    expect(shown()).toHaveLength(4)
+  })
   it("shows who is in a room and frees a bed", async () => {
     server.on("DELETE /camps/room-allocations/a1", null)
     const { user } = open(`${CAMP}/rooms`, manager)
@@ -76,8 +90,7 @@ describe("rooms", () => {
     expect(screen.queryByRole("button", { name: /Room 3/ })).toBeNull()
     await press(user, /Hostel A, Room 1/)
     await user.click(screen.getByLabelText(/Esi Mensah/))
-    expect(screen.getByText("Only 1 bed is free there.")).toBeVisible()
-    expect(screen.getByRole("button", { name: /Put 2 campers/ })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Only 1 bed free in Hostel A, Room 1" })).toBeDisabled()
     await user.click(screen.getByLabelText(/Esi Mensah/))
     await press(user, "Put 1 camper in Hostel A, Room 1")
     expect(await screen.findByText("1 camper now in Hostel A, Room 1")).toBeVisible()
@@ -90,7 +103,35 @@ describe("rooms", () => {
     await press(user, /Hostel A, Room 1/)
     await press(user, "Men")
     expect(await screen.findByText("No room has space")).toBeVisible()
-    expect(screen.getByRole("button", { name: "Choose campers and a room" })).toBeDisabled()
+    expect(screen.queryByRole("region", { name: "Chosen campers" })).toBeNull()
+  })
+  it("suggests rooms for many campers and saves exactly what it showed", async () => {
+    const BATCH = `POST ${CAMP}/room-allocations/batch`
+    const SUGGEST = `POST ${CAMP}/room-allocations/suggest`
+    server.on(`GET ${CAMP}/registrations`, pageOf([camper(), camper({ id: "p2", surname: "Esi" }), camper({ id: "p3", surname: "Yaa" })]))
+    server.on(SUGGEST, {
+      rooms: [{ room_id: "r1", name: "Hostel A, Room 1", campers: [{ id: "p1", name: "Ama Mensah", age: 16 }] }, { room_id: "r5", name: "Hostel B, Room 5", campers: [{ id: "p2", name: "Esi Mensah", age: 17 }] }],
+      left_out: [{ id: "p3", name: "Yaa Mensah", reason: "No bed is left" }],
+    })
+    server.on(BATCH, new Refusal(422, "Hostel A, Room 1 has 0 free beds, and 1 campers were chosen"))
+    const { user } = open(`${CAMP}/rooms/assign`, manager)
+    await press(user, "Choose all 3")
+    await press(user, "Suggest rooms")
+    const box = await dialog()
+    expect(await box.findByText("Ama Mensah, 16")).toBeVisible()
+    expect(box.getByText("1 camper will not get a room. See who.")).toBeVisible()
+    await user.selectOptions(box.getByLabelText("Hostel"), "Hostel A")
+    await waitFor(() => expect(server.last(SUGGEST)?.body).toEqual({ registration_ids: ["p1", "p2", "p3"], hostel_name: "Hostel A" }))
+    await user.click(await box.findByRole("button", { name: "Put 2 campers in 2 rooms" }))
+    expect(await box.findByRole("alert")).toHaveTextContent("0 free beds")
+    const asked = server.count(SUGGEST)
+    await user.click(box.getByRole("button", { name: "Try again" }))
+    await waitFor(() => expect(server.count(SUGGEST)).toBe(asked + 1))
+    server.on(BATCH, { placed: 2 })
+    await user.click(await box.findByRole("button", { name: "Put 2 campers in 2 rooms" }))
+    expect(await screen.findByText("2 campers now in 2 rooms")).toBeVisible()
+    expect(server.last(BATCH)?.body).toEqual({ rooms: [{ room_id: "r1", registration_ids: ["p1"] }, { room_id: "r5", registration_ids: ["p2"] }] })
+    expect(screen.queryByRole("region", { name: "Chosen campers" })).toBeNull()
   })
 })
 
@@ -130,7 +171,7 @@ describe("meals", () => {
     ["served", "Serve", "Ama Mensah, code ABC123"], ["already_served", "Already served", "Ama Mensah, code ABC123"],
     ["none_left", "No plates left", "Ama Mensah, code ABC123"], ["unknown", "Not found", "No camper here has that code"],
   ])("answers %s in big words and is ready for the next person", async (result, title, detail) => {
-    server.on(`GET ${CAMP}/meals/m1/served`, [])
+    server.on(`GET ${CAMP}/meals/m1/served`, pageOf([]))
     server.on(`POST ${CAMP}/meals/serve`, { result, camper: result === "unknown" ? null : camper(), served: 21, left: 49 })
     const { user } = open(`${CAMP}/meals/m1/serve`, manager)
     const box = await screen.findByLabelText("Camper code")
@@ -141,7 +182,7 @@ describe("meals", () => {
     expect(server.sent(`POST ${CAMP}/meals/serve`)).toEqual([{ food_id: "m1", text: "abc123" }])
   })
   it("takes back a plate", async () => {
-    server.on(`GET ${CAMP}/meals/m1/served`, [{ id: "pl1", camper_name: "Ama Mensah", camper_code: "ABC123", served_at: "2026-12-27T12:30:00" }])
+    server.on(`GET ${CAMP}/meals/m1/served`, pageOf([{ id: "pl1", camper_name: "Ama Mensah", camper_code: "ABC123", served_at: "2026-12-27T12:30:00" }]))
     server.on("DELETE /camps/food-allocations/pl1", null)
     const { user } = open(`${CAMP}/meals/m1/serve`, manager)
     await press(user, "Undo Ama Mensah")

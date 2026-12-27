@@ -3,16 +3,17 @@ import { useState } from "react"
 import { AddRoomsDialog } from "@/components/rooms/AddRoomsDialog"
 import { RoomDialog } from "@/components/rooms/RoomDialog"
 import { SearchField } from "@/components/SearchField"
+import { FilterPanel } from "@/components/FilterPanel"
 import { SectionTabs } from "@/components/layout/CampLayout"
 import { Page } from "@/components/layout/Page"
 import { Button, ButtonLink } from "@/components/ui/button"
-import { Select } from "@/components/ui/fields"
+import { type Option, Select } from "@/components/ui/fields"
 import { Badge, Card, Load, Pager, Tile, Tiles } from "@/components/ui/kit"
 import { type Column, Table } from "@/components/ui/table"
 import { useGet } from "@/hooks/useData"
 import { useSlices } from "@/hooks/useSlices"
 import { useCamp } from "@/lib/camp"
-import { ROOM_FOR, beds, roomName } from "@/lib/rooms"
+import { ROOM_FOR, beds, hostelsOf, roomName } from "@/lib/rooms"
 import type { Room } from "@/lib/types"
 
 type Open = { kind: "room"; room?: Room } | { kind: "many" }
@@ -58,25 +59,41 @@ function Totals({ rooms }: { rooms: Room[] }) {
 function RoomList({ rooms, onOpen }: { rooms: Room[]; onOpen: (room: Room) => void }) {
   const [text, setText] = useState("")
   const [gender, setGender] = useState("")
-  const matches = rooms.filter((room) => roomName(room).toLowerCase().includes(text.trim().toLowerCase()) && (!gender || room.room_gender === gender))
+  const [hostel, setHostel] = useState("")
+  const [space, setSpace] = useState("")
+  const matches = rooms.filter((room) =>
+    roomName(room).toLowerCase().includes(text.trim().toLowerCase())
+    && (!gender || room.room_gender === gender)
+    && (!hostel || room.hostel_name === hostel)
+    && (!space || spacesIn(room).includes(space)))
+  const clear = () => [setGender, setHostel, setSpace].forEach((set) => set(""))
   const { rows, pager } = useSlices(matches)
   const columns: Column<Room>[] = [
     { head: "Room", cell: (room) => <span className="font-semibold">{roomName(room)}</span> },
-    { head: "For", cell: (room) => ROOM_FOR.find(([key]) => key === room.room_gender)?.[1] },
-    { head: "Taken", cell: (room) => `${room.current_occupancy} of ${beds(room)} beds` },
-    { head: "Status", cell: (room) => <RoomState room={room} /> },
-    { cell: (room) => <Button kind="line" className="max-md:w-full" aria-label={`Open ${roomName(room)}`} onClick={() => onOpen(room)}>Open</Button> },
+    { head: "For", isPlain: true, cell: (room) => ROOM_FOR.find(([key]) => key === room.room_gender)?.[1] },
+    { head: "Taken", isPlain: true, cell: (room) => `${room.current_occupancy} of ${beds(room)} beds` },
+    { head: "Status", isPlain: true, cell: (room) => <RoomState room={room} /> },
+    { cell: (room) => <Button kind="line" aria-label={`Open ${roomName(room)}`} onClick={() => onOpen(room)}>Open</Button> },
   ]
   return (
     <Card>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <SearchField label="Search" placeholder="Hostel, block or room" value={text} onChange={setText} />
+      <FilterPanel search={<SearchField label="Search" placeholder="Hostel, block or room" value={text} onChange={setText} />} inUse={[gender, hostel, space].filter(Boolean).length} onClear={clear}>
+        <Select label="Hostel" blank="All hostels" options={hostelsOf(rooms).map((name) => [name, name])} value={hostel} onChange={(event) => setHostel(event.target.value)} />
+        <Select label="Space" blank="Any" options={SPACE} value={space} onChange={(event) => setSpace(event.target.value)} />
         <Select label="For" blank="Everyone" options={ROOM_FOR} value={gender} onChange={(event) => setGender(event.target.value)} />
-      </div>
+      </FilterPanel>
       <Table label="Rooms" rows={rows} columns={columns} empty={rooms.length ? "No room matches" : "No rooms yet"} />
       <Pager {...pager} />
     </Card>
   )
+}
+
+const SPACE: Option[] = [["free", "Has free beds"], ["empty", "Empty"], ["full", "Full"], ["out", "Out of use"]]
+
+function spacesIn(room: Room): string[] {
+  if (room.is_damaged) return ["out"]
+  if (room.is_full) return ["full"]
+  return room.current_occupancy === 0 ? ["free", "empty"] : ["free"]
 }
 
 function RoomState({ room }: { room: Room }) {

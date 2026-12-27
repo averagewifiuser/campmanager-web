@@ -39,7 +39,7 @@
     @apply border-2 border-danger;
   }
 
-  /* A table on wide screens; on phones each row becomes a small card. */
+  /* A table on wide screens; on phones each row becomes two or three short lines. */
   .data-table {
     @apply w-full border-collapse text-left text-[15px];
   }
@@ -62,21 +62,32 @@
     .data-table thead {
       @apply sr-only;
     }
+    /* The name and its button on one line, then everything else in a line of short facts. */
     .data-table tbody tr {
-      @apply py-3;
+      @apply flex flex-wrap items-center gap-x-3 gap-y-0.5 py-2;
+    }
+    .data-table tbody tr::after {
+      content: "";
+      @apply order-2 basis-full;
     }
     .data-table tbody tr:first-child {
       @apply border-t-0 pt-0;
     }
     .data-table td {
-      @apply flex items-center justify-between gap-4 px-0 py-1 text-right;
+      @apply order-3 min-w-0 p-0 text-sm;
     }
-    .data-table td:first-child {
-      @apply justify-start text-left;
+    .data-table .cell-tick {
+      @apply order-1;
     }
-    .data-table td[data-label]:not(:first-child)::before {
-      content: attr(data-label);
-      @apply flex-none text-left text-sm text-sub;
+    .data-table .cell-name {
+      @apply order-1 flex-[1_1_50%] text-[15px];
+    }
+    .data-table .cell-action {
+      @apply order-1 ml-auto;
+    }
+    .data-table td[data-label]:not(.cell-name)::before {
+      content: attr(data-label) " ";
+      @apply text-[13px] text-sub;
     }
     .data-table td:empty {
       display: none;

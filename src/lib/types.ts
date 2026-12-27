@@ -146,6 +146,22 @@ export interface CamperRow extends PersonDetails {
   room: string | null
 }
 
+export interface ChurchProgress {
+  id: string
+  name: string
+  registered: number
+  arrived: number
+  without_room: number
+  owing: number
+}
+
+/** Someone a change for many people could not include, and why. */
+export interface LeftOut {
+  id: string
+  name: string
+  reason: string
+}
+
 export interface CamperDetail extends CamperRow {
   group_name: string | null
   link_name: string | null

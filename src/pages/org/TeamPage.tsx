@@ -31,7 +31,7 @@ export function TeamPage() {
     { head: "Person", cell: (member) => <Person name={member.full_name} detail={member.phone ?? member.email} tone="blue" /> },
     { head: "Job", cell: (member) => <Jobs member={member} /> },
     { head: "Status", cell: (member) => (member.is_invited ? <Badge tone="warn" icon={Clock}>Invited</Badge> : <Badge tone="ok" icon={Check}>Active</Badge>) },
-    { cell: (member) => <Button kind="line" className="max-md:w-full" aria-label={`Manage ${member.full_name}`} onClick={() => setOpen(member.id)}>Manage</Button> },
+    { cell: (member) => <Button kind="line" aria-label={`Manage ${member.full_name}`} onClick={() => setOpen(member.id)}>Manage</Button> },
   ]
   return (
     <Page title="Team">

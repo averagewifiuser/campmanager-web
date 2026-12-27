@@ -1,6 +1,7 @@
 import { Check, Clock, HandCoins, Plus, X } from "lucide-react"
 import { useState } from "react"
 import { AddPledge, PledgeDialog } from "@/components/money/PledgeDialogs"
+import { FilterPanel } from "@/components/FilterPanel"
 import { SearchField } from "@/components/SearchField"
 import { SectionTabs } from "@/components/layout/CampLayout"
 import { Page } from "@/components/layout/Page"
@@ -54,16 +55,15 @@ function PledgeList({ pledges, onOpen }: { pledges: Pledge[]; onOpen: (id: strin
   const columns: Column<Pledge>[] = [
     { head: "Camper", cell: (pledge) => <Person name={pledge.camper_name} detail={`Code ${pledge.camper_code}`} /> },
     { head: "Pledged", cell: (pledge) => money(pledge.amount) },
-    { head: "Progress", cell: (pledge) => <div className="w-40 max-w-full"><Bar label={money(pledge.fulfilled_amount)} value="received" part={Number(pledge.fulfilled_amount)} whole={Number(pledge.amount)} /></div> },
-    { head: "Status", cell: (pledge) => <PledgeState pledge={pledge} /> },
-    { cell: (pledge) => <Button kind="line" className="max-md:w-full" aria-label={`Open the pledge from ${pledge.camper_name}`} onClick={() => onOpen(pledge.id)}>Open</Button> },
+    { head: "Progress", isPlain: true, cell: (pledge) => <div className="w-40 max-w-full"><Bar label={money(pledge.fulfilled_amount)} value="received" part={Number(pledge.fulfilled_amount)} whole={Number(pledge.amount)} /></div> },
+    { head: "Status", isPlain: true, cell: (pledge) => <PledgeState pledge={pledge} /> },
+    { cell: (pledge) => <Button kind="line" aria-label={`Open the pledge from ${pledge.camper_name}`} onClick={() => onOpen(pledge.id)}>Open</Button> },
   ]
   return (
     <Card>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <SearchField label="Search" placeholder="Name, code or phone" value={text} onChange={setText} />
+      <FilterPanel search={<SearchField label="Search" placeholder="Name, code or phone" value={text} onChange={setText} />} inUse={status ? 1 : 0} onClear={() => setStatus("")}>
         <Select label="Status" blank="Any status" options={STATUSES} value={status} onChange={(event) => setStatus(event.target.value)} />
-      </div>
+      </FilterPanel>
       <Table label="Pledges" rows={rows} columns={columns} empty={pledges.length ? "No pledge matches" : "No pledges yet"} />
       <Pager {...pager} />
     </Card>

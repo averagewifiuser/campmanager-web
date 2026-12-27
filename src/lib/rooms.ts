@@ -8,6 +8,9 @@ export const roomName = (room: Pick<NewRoom, "hostel_name" | "block" | "room_num
 
 export const beds = (room: Room) => room.room_capacity + room.extra_beds
 
+/** Every hostel once, in the order the rooms come in. */
+export const hostelsOf = (rooms: Room[]) => [...new Set(rooms.map((room) => room.hostel_name))]
+
 export interface RoomRange {
   hostel_name: string
   block: string

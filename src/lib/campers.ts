@@ -15,6 +15,10 @@ export async function allCampers(campPath: string, filters: object): Promise<Cam
   }
 }
 
+/** By church, then family name, so printed cards can be handed out a church at a time. */
+export const byChurch = (campers: CamperRow[]) => [...campers].sort((one, other) =>
+  (one.church_name ?? "").localeCompare(other.church_name ?? "") || one.last_name.localeCompare(other.last_name) || one.surname.localeCompare(other.surname))
+
 export function answerText(answer: Answer | undefined): string {
   if (answer === null || answer === undefined) return ""
   if (typeof answer === "boolean") return answer ? "Yes" : "No"

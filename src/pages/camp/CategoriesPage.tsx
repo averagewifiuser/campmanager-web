@@ -25,7 +25,7 @@ export function CategoriesPage() {
     { head: "Category", cell: (one) => <span className="flex flex-wrap items-center gap-2 font-semibold">{one.name}{one.is_default && <Badge tone="blue">Default</Badge>}</span> },
     { head: "Discount", cell: discountText },
     { head: "Camper pays", cell: (one) => <span className="font-semibold">{money(priceAfter(fee, one))}</span> },
-    { cell: (one) => <Button kind="line" className="max-md:w-full" aria-label={`Edit ${one.name}`} onClick={() => setEditing(one)}>Edit</Button> },
+    { cell: (one) => <Button kind="line" aria-label={`Edit ${one.name}`} onClick={() => setEditing(one)}>Edit</Button> },
   ]
   return (
     <Page title="Setup" actions={<Button icon={Plus} onClick={() => setEditing("new")}>Add category</Button>}>

@@ -1,12 +1,14 @@
 import { Banknote } from "lucide-react"
-import { useState } from "react"
 import { Link } from "react-router-dom"
 import { SectionTabs } from "@/components/layout/CampLayout"
 import { Page } from "@/components/layout/Page"
 import { ArrivalBadge, BalanceBadge, CamperName } from "@/components/people"
+import { SearchFilter } from "@/components/SearchFilter"
 import { ButtonLink } from "@/components/ui/button"
+import { Select } from "@/components/ui/fields"
 import { Badge, Card, Empty, Hint, Load, Pager, Row } from "@/components/ui/kit"
 import { usePage } from "@/hooks/useData"
+import { useFilters } from "@/hooks/useFilters"
 import { useCamp } from "@/lib/camp"
 import { count, money } from "@/lib/format"
 import type { Group } from "@/lib/types"
@@ -15,18 +17,25 @@ const PER_PAGE = 10
 
 export function GroupsPage() {
   const camp = useCamp()
-  const [page, setPage] = useState(1)
-  const groups = usePage<Group>(`${camp.api}/groups`, { page, per_page: PER_PAGE })
+  const [filters, setFilters] = useFilters()
+  const { page = "1", ...wanted } = filters
+  const groups = usePage<Group>(`${camp.api}/groups`, { ...wanted, page, per_page: PER_PAGE })
   return (
     <Page title="Groups">
       <SectionTabs section="people" />
       <Hint>Families and churches that registered together, with one person paying.</Hint>
+      <Card>
+        <div className="grid items-end gap-3 sm:grid-cols-[2fr_1fr]">
+          <SearchFilter placeholder="Group, payer or anyone in it" value={filters.q} setFilters={setFilters} />
+          <Select label="Payment" blank="Any" options={[["owing", "Owes money"]]} value={filters.payment ?? ""} onChange={(event) => setFilters({ payment: event.target.value })} />
+        </div>
+      </Card>
       <Load from={groups}>
         {({ data, pagination }) => (
           <>
-            {data.length === 0 && <Card><Empty title="No groups yet">A group appears here when someone registers two or more people at once.</Empty></Card>}
+            {data.length === 0 && <Card>{Object.keys(wanted).length ? <Empty title="No group matches" /> : <Empty title="No groups yet">A group appears here when someone registers two or more people at once.</Empty>}</Card>}
             {data.map((group) => <GroupCard key={group.id} group={group} />)}
-            {data.length > 0 && <Pager page={page} perPage={PER_PAGE} total={pagination.total} onPage={setPage} />}
+            {data.length > 0 && <Pager page={Number(page)} perPage={PER_PAGE} total={pagination.total} onPage={(to) => setFilters({ page: String(to) })} />}
           </>
         )}
       </Load>

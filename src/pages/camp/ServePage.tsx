@@ -6,7 +6,7 @@ import { Page } from "@/components/layout/Page"
 import { IconButton } from "@/components/ui/button"
 import { Bar, Card, Columns, Hint, Load, Row } from "@/components/ui/kit"
 import { TONES, type Tone } from "@/components/ui/tones"
-import { useGet, useSave } from "@/hooks/useData"
+import { useGet, usePage, useSave } from "@/hooks/useData"
 import { api } from "@/lib/api"
 import { useCamp } from "@/lib/camp"
 import { fullName, sentence, time } from "@/lib/format"
@@ -63,12 +63,12 @@ function Answer({ answer }: { answer: ServeResult }) {
 
 function LatestPlates({ mealId }: { mealId: string }) {
   const camp = useCamp()
-  const plates = useGet<Plate[]>(`${camp.api}/meals/${mealId}/served`)
+  const plates = usePage<Plate>(`${camp.api}/meals/${mealId}/served`, { per_page: LATEST })
   const undo = useSave((id: string) => api.remove(`/camps/food-allocations/${id}`), { done: "That plate no longer counts" })
   return (
     <Card title="Just served">
       <Load from={plates}>
-        {(rows) => (rows.length === 0 ? <Hint>Nobody yet.</Hint> : rows.slice(0, LATEST).map((plate) => (
+        {({ data }) => (data.length === 0 ? <Hint>Nobody yet.</Hint> : data.map((plate) => (
           <Row key={plate.id} end={<IconButton label={`Undo ${plate.camper_name}`} icon={Undo2} disabled={undo.isPending} onClick={() => undo.mutate(plate.id)} />}>
             <div className="font-semibold">{plate.camper_name}</div>
             <div className="text-[13px] text-sub">Code {plate.camper_code}, {time(plate.served_at)}</div>

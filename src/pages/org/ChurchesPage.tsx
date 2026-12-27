@@ -51,7 +51,7 @@ function ChurchList({ churches, onOpen }: { churches: Church[]; onOpen: (church:
     { head: "Area", cell: (church) => church.area || "Not given" },
     { head: "Region", cell: (church) => church.region || "Not given" },
     { head: "Campers", cell: (church) => church.campers },
-    { cell: (church) => <Button kind="line" className="max-md:w-full" aria-label={`Edit ${church.name}`} onClick={() => onOpen(church)}>Edit</Button> },
+    { cell: (church) => <Button kind="line" aria-label={`Edit ${church.name}`} onClick={() => onOpen(church)}>Edit</Button> },
   ]
   return (
     <>

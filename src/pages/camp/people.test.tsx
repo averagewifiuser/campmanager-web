@@ -73,7 +73,33 @@ describe("the list of people", () => {
     const [name, rows] = sheet.saveSheet.mock.calls[0]
     expect([name, rows.length, rows[0]["T-shirt size"]]).toEqual(["Sample Camp registrations", 2, "M"])
   })
-  it("prints cards, and says who an email did not reach", async () => {
+  it("keeps people ticked across pages and filters until they are cleared", async () => {
+    server.on(`GET ${CAMP}/registrations`, ({ params }: { params: Record<string, unknown> }) => pageOf([camper({ id: `p${params.page}`, surname: `Ama${params.page}` })], 60, Number(params.page)))
+    const { user } = open(`${CAMP}/people`, manager)
+    await user.click(await screen.findByLabelText("Choose Ama1 Mensah"))
+    await user.selectOptions(screen.getByLabelText("Page"), "3")
+    await user.click(await screen.findByLabelText("Choose Ama3 Mensah"))
+    const bar = within(screen.getByRole("region", { name: "Chosen campers" }))
+    expect(bar.getByText("2 chosen")).toBeVisible()
+    await user.selectOptions(screen.getByLabelText("Payment"), "owing")
+    expect(bar.getByText("2 chosen")).toBeVisible()
+    await user.click(bar.getByRole("button", { name: "Print cards" }))
+    await user.click((await dialog()).getByRole("button", { name: "Print cards (PDF)" }))
+    await waitFor(() => expect(cards.saveCardsPdf.mock.calls[0]?.[1].map((one: CamperDetail) => one.id)).toEqual(["p1", "p3"]))
+    await press(user, "Close")
+    await user.click(bar.getByRole("button", { name: "Clear" }))
+    expect(screen.queryByRole("region", { name: "Chosen campers" })).toBeNull()
+  })
+  it("says how many filters are on, clears them, and shows more at a time", async () => {
+    const { user } = open(`${CAMP}/people?payment=owing&has_room=false&q=ama`, manager)
+    expect(await screen.findByRole("button", { name: "Filters (2)" })).toBeVisible()
+    await press(user, "Clear filters")
+    await waitFor(() => expect(asked()).toEqual({ q: "ama", page: "1", per_page: 25 }))
+    await user.selectOptions(screen.getByLabelText("How many to show"), "100")
+    await user.selectOptions(screen.getByLabelText("Order"), "By church")
+    await waitFor(() => expect(asked()).toEqual({ q: "ama", page: "1", per_page: "100", sort: "church" }))
+  })
+  it("prints cards a church at a time, and says who an email did not reach", async () => {
     server.on(`GET ${CAMP}/registrations`, pageOf([camper({ email: "a@example.com" }), camper({ id: "p2", surname: "Kofi", email: "k@example.com" }), camper({ id: "p3" })]))
     cards.emailCard.mockImplementation((_, one: CamperDetail) => (one.id === "p2" ? Promise.reject(new Error()) : Promise.resolve()))
     const { user } = open(`${CAMP}/people`, manager)
@@ -82,33 +108,61 @@ describe("the list of people", () => {
     const box = await dialog()
     await user.click(box.getByRole("button", { name: "Print cards (PDF)" }))
     await waitFor(() => expect(cards.saveCardsPdf.mock.calls[0]?.[1]).toHaveLength(3))
+    expect(server.asked.some((one) => one.params.sort === "church" && one.params.per_page === 200)).toBe(true)
     await user.click(await box.findByRole("button", { name: /Email cards/ }))
     expect(await box.findByText("1 card sent. Could not send to Kofi Mensah.")).toBeVisible()
   })
 })
 
 describe("the check-in desk", () => {
+  const BOX = "Code, name or phone"
+  const DESK = `GET ${CAMP}/desk`
   const desk = async (found: object[], who = manager) => {
-    server.on(`GET ${CAMP}/desk`, found)
+    server.on(DESK, pageOf(found))
     const view = open(`${CAMP}/people/desk`, who)
-    await view.user.type(await screen.findByLabelText("Code, name or phone"), "ABC123{Enter}")
+    await view.user.type(await screen.findByLabelText(BOX), "ABC123{Enter}")
     return view.user
   }
-  it("checks someone in and lets it be undone", async () => {
+  it("checks someone in, empties the box for the next person, and can undo it", async () => {
     server.on(`PATCH ${CAMPER}/checkin`, null)
     const user = await desk([camper()])
     await press(user, "Check in")
     expect(await screen.findByText("Ama Mensah is checked in")).toBeVisible()
-    server.on(`GET ${CAMP}/desk`, [camper({ has_checked_in: true, checked_in_at: "2026-12-27T14:05:00" })])
-    await user.type(screen.getByLabelText("Code, name or phone"), "ama{Enter}")
-    expect(await screen.findByText("Arrived at 14:05")).toBeVisible()
-    await press(user, "Undo")
+    expect(screen.getByLabelText(BOX)).toHaveValue("")
+    expect(screen.getByLabelText(BOX)).toHaveFocus()
+    expect(screen.getByRole("heading", { name: "Just checked in" })).toBeVisible()
+    await press(user, "Undo Ama Mensah")
     await waitFor(() => expect(server.sent(`PATCH ${CAMPER}/checkin`)).toEqual([{ has_checked_in: true }, { has_checked_in: false }]))
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Just checked in" })).toBeNull())
   })
-  it("asks which one when several match", async () => {
-    const user = await desk([camper(), camper({ id: "p2", surname: "Kofi" })])
-    await press(user, "Choose Kofi Mensah")
-    expect(await screen.findByRole("heading", { name: "Kofi Mensah" })).toBeVisible()
+  it("shows when someone already arrived", async () => {
+    await desk([camper({ has_checked_in: true, checked_in_at: "2026-12-27T14:05:00" })])
+    expect(await screen.findByText("Arrived at 14:05")).toBeVisible()
+  })
+  it("finds people while typing, says how many there really are, and reaches the rest", async () => {
+    server.on(`PATCH /camps/registrations/p2/checkin`, null)
+    const { user } = open(`${CAMP}/people/desk`, manager)
+    server.on(DESK, pageOf([camper(), camper({ id: "p2", surname: "Kofi", camper_code: "KOF222" })], 39, 1, 10))
+    await user.type(await screen.findByLabelText(BOX), "mensah")
+    expect(await screen.findByText("39 people match")).toBeVisible()
+    expect(server.count(DESK)).toBe(1)
+    expect(screen.getByText("KOF222, Female, 16, Bethel")).toBeVisible()
+    await press(user, "Next")
+    await waitFor(() => expect(server.last(DESK)?.params).toEqual({ q: "mensah", page: 2, per_page: 10 }))
+    await user.selectOptions(screen.getByLabelText("Church"), "Bethel")
+    await waitFor(() => expect(server.last(DESK)?.params).toEqual({ q: "mensah", page: 1, per_page: 10, church_id: "ch1" }))
+    await press(user, "Check in Kofi Mensah")
+    expect(await screen.findByText("Kofi Mensah is checked in")).toBeVisible()
+    expect(screen.queryByText("39 people match")).toBeNull()
+  })
+  it("never offers the last person's button while the next one is being looked up", async () => {
+    const user = await desk([camper()])
+    expect(await screen.findByRole("button", { name: "Check in" })).toBeVisible()
+    server.on(DESK, () => new Promise(() => {}))
+    await user.clear(screen.getByLabelText(BOX))
+    await user.type(screen.getByLabelText(BOX), "XYZ999{Enter}")
+    expect(screen.queryByRole("button", { name: "Check in" })).toBeNull()
+    expect(screen.queryByRole("heading", { name: "Ama Mensah" })).toBeNull()
   })
   it("holds back someone who owes money when the camp says so", async () => {
     server.on(`GET ${CAMP}`, { ...camp, allow_unpaid_checkin: false })
@@ -125,6 +179,45 @@ describe("the check-in desk", () => {
     await desk([], volunteer("check_in"))
     expect(await screen.findByText("No camper found")).toBeVisible()
     expect(screen.queryByRole("link", { name: "Add a camper" })).toBeNull()
+  })
+})
+
+describe("a whole church arriving", () => {
+  const TOGETHER = `POST ${CAMP}/registrations/check-in`
+  const bethel = { id: "ch1", name: "Bethel", registered: 40, arrived: 12, without_room: 3, owing: 5 }
+  beforeEach(() => server.on(`GET ${CAMP}/churches/progress`, [bethel, { ...bethel, id: "ch2", name: "Zion", arrived: 40, without_room: 0, owing: 0 }]))
+
+  it("shows the gate how far along each church is", async () => {
+    const { user } = open(`${CAMP}/people/churches`, volunteer("check_in"))
+    for (const text of ["12 of 40", "28 to come", "3 no room", "5 owe", "All here"]) expect(await screen.findByText(text)).toBeVisible()
+    await user.type(screen.getByLabelText("Search"), "beth")
+    expect(screen.queryByText("Zion")).toBeNull()
+    expect(screen.getByRole("link", { name: "Open Bethel" })).toHaveAttribute("href", `${CAMP}/people/churches/ch1`)
+  })
+  it("checks in everyone across pages with one button, and names who was held back", async () => {
+    const everyone = Array.from({ length: 60 }, (_, at) => camper({ id: `p${at}`, surname: `Ama${at}` }))
+    server.on(`GET ${CAMP}/registrations`, ({ params }: { params: Record<string, unknown> }) => (params.per_page === 200 ? pageOf(everyone) : pageOf(everyone.slice(0, 50), 60, 1, 50)))
+    server.on(TOGETHER, { changed: 59, skipped: [{ id: "p3", name: "Ama3 Mensah", reason: "still owes GHS 300.00" }] })
+    const { user } = open(`${CAMP}/people/churches/ch1`, volunteer("check_in"))
+    await press(user, "Choose all 60")
+    await user.click(await screen.findByLabelText(/Ama7 Mensah/))
+    await press(user, "Check in 59")
+    const box = await dialog()
+    expect(box.getByText("still owes GHS 300.00")).toBeVisible()
+    const sent = server.sent(TOGETHER)[0] as { registration_ids: string[]; has_checked_in: boolean }
+    expect([sent.registration_ids.length, sent.registration_ids.includes("p7"), sent.has_checked_in]).toEqual([59, false, true])
+    expect(server.last(`GET ${CAMP}/registrations`)?.params).toMatchObject({ church_id: "ch1", checked_in: false })
+    await user.click(box.getByRole("button", { name: "OK" }))
+    expect(screen.queryByRole("region", { name: "Chosen campers" })).toBeNull()
+  })
+  it("can undo a church checked in by mistake", async () => {
+    server.on(TOGETHER, { changed: 1, skipped: [] })
+    const { user } = open(`${CAMP}/people/churches/ch1`, manager)
+    await press(user, "Arrived")
+    await user.click(await screen.findByLabelText(/Ama Mensah/))
+    await press(user, "Undo arrival")
+    expect(await screen.findByText("1 camper no longer checked in")).toBeVisible()
+    expect(server.sent(TOGETHER)).toEqual([{ registration_ids: ["p1"], has_checked_in: false }])
   })
 })
 
@@ -225,6 +318,14 @@ describe("groups and the waitlist", () => {
     const card = within((await screen.findByText("The Mensahs")).closest("section")!)
     expect(card.getByText(/2 people, GHS 600 in fees/)).toBeVisible()
     expect(card.getByRole("link", { name: /Record a payment/ })).toHaveAttribute("href", `${CAMP}/payments/new?group=g1`)
+  })
+  it("finds a group by who is in it or what it owes", async () => {
+    server.on(`GET ${CAMP}/groups`, pageOf([]))
+    const { user } = open(`${CAMP}/people/groups`, manager)
+    await user.type(await screen.findByLabelText("Search"), "darko")
+    await user.selectOptions(screen.getByLabelText("Payment"), "Owes money")
+    expect(await screen.findByText("No group matches")).toBeVisible()
+    await waitFor(() => expect(server.last(`GET ${CAMP}/groups`)?.params).toEqual({ q: "darko", payment: "owing", page: "1", per_page: 10 }))
   })
   it("says when nobody came in a group", async () => {
     server.on(`GET ${CAMP}/groups`, pageOf([]))
