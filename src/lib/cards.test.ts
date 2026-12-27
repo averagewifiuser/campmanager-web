@@ -39,6 +39,14 @@ describe("printing", () => {
     expect(pdf.text.mock.calls.some(([lines]) => lines[0] === "Code C16")).toBe(true)
     expect(pdf.save).toHaveBeenCalledWith("Easter cards.pdf")
   })
+  it("squeezes the pictures, which are 270 KB each otherwise", async () => {
+    const { default: JsPdf } = await vi.importActual<typeof import("jspdf")>("jspdf")
+    await saveCardsPdf("Easter", [camper()])
+    const real = new JsPdf()
+    const [picture, kind, ...place] = pdf.addImage.mock.lastCall as Parameters<typeof real.addImage>
+    real.addImage(picture, kind, ...(place as [number, number, number, number]))
+    expect(real.output("arraybuffer").byteLength).toBeLessThan(50_000)
+  })
 })
 
 describe("emailing", () => {

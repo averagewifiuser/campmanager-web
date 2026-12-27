@@ -41,7 +41,7 @@ export async function saveCardsPdf(campName: string, campers: OnCard[]) {
     }
     pdf.setDrawColor(201, 210, 219).rect(x, y, CELL.width, CELL.height)
     write(campName, 6, 8, "bold")
-    pdf.addImage(await qrPicture(camper), "PNG", middle - QR_MM / 2, y + 12, QR_MM, QR_MM)
+    pdf.addImage(await qrPicture(camper), "PNG", middle - QR_MM / 2, y + 12, QR_MM, QR_MM, undefined, "FAST")
     write(fullName(camper), 49, 9, "bold")
     write(`Code ${camper.camper_code}`, 58, 9)
     write(camper.category_name ?? "", 64, 7)
