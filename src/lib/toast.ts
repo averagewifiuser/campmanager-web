@@ -16,9 +16,10 @@ function change(next: Toast[]) {
 }
 
 /** Show a short message. A new one replaces the last. */
-export function toast(message: Omit<Toast, "id">) {
+export function toast(message: Omit<Toast, "id">): number {
   lastId += 1
   change([{ ...message, id: lastId }])
+  return lastId
 }
 
 export function closeToast(id: number) {
