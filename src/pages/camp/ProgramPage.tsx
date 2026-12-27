@@ -75,7 +75,7 @@ function SessionForm({ session, onClose }: { session?: ProgramSession; onClose: 
       <FieldRow>
         <Field label="Day" type="date" error={errors.day} {...register("day", needed)} />
         <Field label="Starts" type="time" error={errors.from} {...register("from", needed)} />
-        <Field label="Ends" type="time" error={errors.to} {...register("to", needed)} />
+        <Field label="Ends" type="time" hint="A time before the start means the next day." error={errors.to} {...register("to", needed)} />
       </FieldRow>
       <FieldRow>
         <Field label="Where (optional)" {...register("venue")} />

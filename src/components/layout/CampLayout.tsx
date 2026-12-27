@@ -4,6 +4,7 @@ import * as Dropdown from "@radix-ui/react-dropdown-menu"
 import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router-dom"
 import { ButtonLink } from "@/components/ui/button"
 import { Empty, TabLinks } from "@/components/ui/kit"
+import { usePageTitle } from "@/hooks/usePageTitle"
 import { type Needs, SECTIONS, type Section, campPath, firstPage, sectionsFor, tabsFor } from "@/lib/access"
 import { useAuth, useUser } from "@/lib/auth"
 import { CampContext, useCamp } from "@/lib/camp"
@@ -65,10 +66,12 @@ function CampSwitch({ camp, camps }: { camp: MyCamp; camps: MyCamp[] }) {
 
 function NotYourCamp() {
   const { reload } = useAuth()
+  usePageTitle("Camp not available")
   // The camp may have been added after this page was opened
   useEffect(() => void reload().catch(() => undefined), [reload])
   return (
     <main className="p-6">
+      <h1 className="sr-only">Camp not available</h1>
       <Empty title="This camp is not on your list" action={<ButtonLink to="/camps">See my camps</ButtonLink>}>
         Your job there may have ended. A manager can give you access.
       </Empty>

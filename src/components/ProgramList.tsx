@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
-import { sentence, time, weekday } from "@/lib/format"
-import { byDay } from "@/lib/program"
+import { sentence, weekday } from "@/lib/format"
+import { byDay, sessionHours } from "@/lib/program"
 import type { ProgramSession, SessionKind } from "@/lib/types"
 import { Badge, Card, Row } from "./ui/kit"
 import type { Tone } from "./ui/tones"
@@ -15,7 +15,7 @@ export function ProgramList({ sessions, action }: { sessions: ProgramSession[]; 
       {items.map((session) => (
         <Row key={session.id} end={action?.(session)}>
           <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
-            <span className="flex-none whitespace-nowrap font-extrabold tabular-nums sm:w-32">{time(session.starts_at)} to {time(session.ends_at)}</span>
+            <span className="flex-none font-extrabold tabular-nums sm:w-32">{sessionHours(session)}</span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2"><b>{session.title}</b><Badge tone={KIND_TONES[session.kind]}>{sentence(session.kind)}</Badge></div>
               <div className="text-sm text-sub">{[session.venue, session.audience && `For ${session.audience}`].filter(Boolean).join(". ")}</div>

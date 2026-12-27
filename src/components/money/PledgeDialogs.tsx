@@ -38,7 +38,7 @@ export function AddPledge({ onClose }: { onClose: () => void }) {
 /** One pledge: what has come in, and what to do next. */
 export function PledgeDialog({ pledge, onClose }: { pledge: Pledge; onClose: () => void }) {
   const [asking, setAsking] = useState<"cancel" | "delete">()
-  const status = useSave((next: Pledge["status"]) => api.patch(`/camps/pledges/${pledge.id}/status`, { status: next }), { done: "Pledge updated", onDone: () => setAsking(undefined) })
+  const status = useSave((next: Pledge["status"]) => api.patch(`/camps/pledges/${pledge.id}/status`, { status: next }), { done: "Pledge updated", onDone: () => setAsking((now) => (now === "cancel" ? undefined : now)) })
   const remove = useSave(() => api.remove(`/camps/pledges/${pledge.id}`), { done: "Pledge deleted", onDone: onClose, showsOwnError: true })
   if (asking === "cancel") {
     return <Confirm title={`Cancel ${pledge.camper_name}'s pledge?`} action="Cancel pledge" save={{ ...status, mutate: () => status.mutate("cancelled") }} onClose={() => setAsking(undefined)}>Money already received stays in the ledger. You can open the pledge again later.</Confirm>
