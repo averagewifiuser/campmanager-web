@@ -1,56 +1,41 @@
-import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { cva, type VariantProps } from "class-variance-authority"
+import type { LucideIcon } from "lucide-react"
+import type { ComponentProps, ReactNode } from "react"
+import { Link, type LinkProps } from "react-router-dom"
+import { type ButtonKind, buttonClass } from "./button-class"
 
-import { cn } from "@/lib/utils"
-
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-)
-
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean
+interface Look {
+  kind?: ButtonKind
+  big?: boolean
+  icon?: LucideIcon
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    )
-  }
-)
-Button.displayName = "Button"
+interface ButtonProps extends ComponentProps<"button">, Look {
+  busy?: boolean
+}
 
-export { Button, buttonVariants }
+export function Button({ kind, big, icon: Icon, busy, className, children, disabled, type = "button", ...rest }: ButtonProps) {
+  return (
+    <button type={type} className={buttonClass(kind, big, className)} disabled={disabled || busy} aria-busy={busy} {...rest}>
+      {Icon && <Icon size={18} aria-hidden />}
+      {busy ? "Please wait" : children}
+    </button>
+  )
+}
+
+export function ButtonLink({ kind, big, icon: Icon, className, children, ...rest }: LinkProps & Look & { className?: string }) {
+  return (
+    <Link className={buttonClass(kind, big, className)} {...rest}>
+      {Icon && <Icon size={18} aria-hidden />}
+      {children as ReactNode}
+    </Link>
+  )
+}
+
+/** A square button with only a picture. The label is what screen readers and tooltips say. */
+export function IconButton({ label, icon: Icon, className, ...rest }: ComponentProps<"button"> & { label: string; icon: LucideIcon }) {
+  return (
+    <button type="button" aria-label={label} title={label} className={buttonClass("quiet", false, `w-touch flex-none px-0 ${className ?? ""}`)} {...rest}>
+      <Icon size={20} aria-hidden />
+    </button>
+  )
+}

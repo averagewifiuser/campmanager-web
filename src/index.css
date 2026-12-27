@@ -2,68 +2,91 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-  }
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/figtree-latin-ext.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-  }
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/figtree-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212;
 }
 
 @layer base {
-  * {
-    @apply border-border;
+  :root {
+    --section: #1f4e8c;
   }
-  body {
-    @apply bg-background text-foreground;
+  html {
+    @apply font-sans text-ink bg-page;
+  }
+  :focus-visible {
+    outline: 3px solid var(--section);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .control {
+    @apply block w-full min-h-touch rounded-control border border-control bg-white px-3 text-base text-ink;
+  }
+  .control[aria-invalid="true"] {
+    @apply border-2 border-danger;
+  }
+
+  /* A table on wide screens; on phones each row becomes a small card. */
+  .data-table {
+    @apply w-full border-collapse text-left text-[15px];
+  }
+  .data-table th {
+    @apply p-2 text-sm font-semibold text-sub;
+  }
+  .data-table td {
+    @apply px-2 py-[11px] align-middle;
+  }
+  .data-table tbody tr {
+    @apply border-t border-hair;
+  }
+
+  @media (max-width: 767px) {
+    .data-table,
+    .data-table tbody,
+    .data-table tr {
+      display: block;
+    }
+    .data-table thead {
+      @apply sr-only;
+    }
+    .data-table tbody tr {
+      @apply py-3;
+    }
+    .data-table tbody tr:first-child {
+      @apply border-t-0 pt-0;
+    }
+    .data-table td {
+      @apply flex items-center justify-between gap-4 px-0 py-1 text-right;
+    }
+    .data-table td:first-child {
+      @apply justify-start text-left;
+    }
+    .data-table td[data-label]:not(:first-child)::before {
+      content: attr(data-label);
+      @apply flex-none text-left text-sm text-sub;
+    }
+    .data-table td:empty {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

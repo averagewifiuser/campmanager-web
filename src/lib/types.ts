@@ -1,348 +1,398 @@
-// src/lib/types.ts
+/** What the API sends. Amounts from older routes arrive as text, so they are string | number. */
+
+export type Amount = string | number
+
+export type Permission =
+  | "registrations" | "check_in" | "payments" | "financials" | "pledges" | "inventory"
+  | "purchases" | "rooms" | "room_allocations" | "food" | "food_allocations"
+
+export interface Brand {
+  id: string
+  name: string
+  colour: string
+  logo_url: string | null
+}
+
+export interface MyOrganisation extends Brand {
+  is_manager: boolean
+}
+
+export interface OrganisationSettings extends Brand {
+  sms_sender: string
+  reply_to_email: string | null
+}
+
+export interface MyCamp {
+  id: string
+  name: string
+  organisation_id: string
+  start_date: string
+  end_date: string
+  is_active: boolean
+  is_manager: boolean
+  job: string | null
+  permissions: Permission[]
+}
+
 export interface User {
-  id: string;
-  email: string;
-  full_name: string;
-  role: 'camp_manager' | 'volunteer';
-  page_permissions?: string[];
-  created_at: string;
-  updated_at: string;
+  id: string
+  email: string | null
+  phone: string | null
+  full_name: string
+  has_password: boolean
+  organisations: MyOrganisation[]
+  camps: MyCamp[]
+}
+
+export interface Session {
+  access_token: string
+  refresh_token: string
+  user: User
 }
 
 export interface Camp {
-  id: string;
-  name: string;
-  start_date: string;
-  end_date: string;
-  location: string;
-  base_fee: string;
-  capacity: number;
-  description: string;
-  registration_deadline: string;
-  is_active: boolean;
-  camp_manager_id: string;
-  created_at: string;
-  updated_at: string;
+  id: string
+  name: string
+  organisation_id: string
+  start_date: string
+  end_date: string
+  location: string
+  base_fee: Amount
+  capacity: number
+  description: string | null
+  registration_deadline: string
+  is_active: boolean
+  allow_unpaid_checkin: boolean
+  plates_per_camper: number
+  registered?: number
 }
 
 export interface Church {
-  id: string;
-  name: string;
-  camp_id: string;
-  area: string;
-  district: string;
-  region: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CreateChurchRequest {
-  name: string;
-  area: string;
-  district: string;
-  region?: string | null;
+  id: string
+  name: string
+  district: string | null
+  area: string | null
+  region: string | null
+  campers?: number
 }
 
 export interface Category {
-  id: string;
-  name: string;
-  discount_percentage: string;
-  discount_amount: string;
-  camp_id: string;
-  is_default: boolean;
-  created_at: string;
-  updated_at: string;
+  id: string
+  name: string
+  discount_percentage: Amount
+  discount_amount: Amount
+  is_default: boolean
 }
 
-export interface CreateCategoryRequest {
-  name: string;
-  discount_percentage?: string;
-  discount_amount?: string;
-  is_default?: boolean;
-}
+export type QuestionType = "text" | "number" | "dropdown" | "checkbox" | "date"
 
-export interface CustomField {
-  id: string;
-  field_name: string;
-  field_type: 'text' | 'number' | 'dropdown' | 'checkbox' | 'date';
-  is_required: boolean;
-  options: string[] | null;
-  camp_id: string;
-  order: number;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CreateCustomFieldRequest {
-  field_name: string;
-  field_type: 'text' | 'number' | 'dropdown' | 'checkbox' | 'date';
-  is_required?: boolean;
-  options?: string[];
-  order?: number;
+export interface Question {
+  id: string
+  field_name: string
+  field_type: QuestionType
+  is_required: boolean
+  options: string[] | null
+  order: number
 }
 
 export interface RegistrationLink {
-  id: string;
-  camp_id: string;
-  link_token: string;
-  name: string;
-  allowed_categories: string[];
-  is_active: boolean;
-  expires_at: string | null;
-  usage_limit: number | null;
-  usage_count: number;
-  created_by: string;
-  created_at: string;
-  updated_at: string;
-  form_description?: string;
+  id: string
+  link_token: string
+  name: string
+  form_description: string | null
+  allowed_categories: string[]
+  is_active: boolean
+  expires_at: string | null
+  usage_limit: number | null
+  usage_count: number
+  requires_approval: boolean
+  fee: Amount | null
+  question_ids: string[] | null
 }
 
-export interface CreateRegistrationLinkRequest {
-  name: string;
-  allowed_categories: string[];
-  expires_at?: string;
-  usage_limit?: number;
-  form_description?: string;
+export type Sex = "male" | "female" | "other"
+export type CamperStatus = "registered" | "pending" | "cancelled"
+export type Answer = string | string[] | number | boolean | null
+
+export interface PersonDetails {
+  surname: string
+  middle_name: string | null
+  last_name: string
+  age: number
+  sex: Sex
+  email: string | null
+  phone_number: string
+  emergency_contact_name: string
+  emergency_contact_phone: string
+  church_id: string
+  category_id: string
+  custom_field_responses: Record<string, Answer>
 }
 
-export interface Registration {
-  id: string;
-  surname: string;
-  middle_name: string;
-  last_name: string;
-  age: number;
-  email?: string;
-  phone_number: string;
-  emergency_contact_name: string;
-  emergency_contact_phone: string;
-  church_id: string;
-  category_id: string;
-  custom_field_responses: Record<string, any>;
-  total_amount: string;
-  has_paid: boolean;
-  has_checked_in: boolean;
-  camp_id: string;
-  registration_link_id?: string;
-  registration_date: string;
-  created_at: string;
-  updated_at: string;
-  camper_code?: string;
+export interface CamperRow extends PersonDetails {
+  id: string
+  camp_id: string
+  camper_code: string
+  status: CamperStatus
+  group_id: string | null
+  has_checked_in: boolean
+  checked_in_at: string | null
+  registration_date: string
+  total_amount: number
+  total_payments: number
+  outstanding_balance: number
+  church_name: string | null
+  category_name: string | null
+  room: string | null
 }
 
-// API Response wrapper
-export interface ApiResponse<T> {
-  data: T;
+export interface CamperDetail extends CamperRow {
+  group_name: string | null
+  link_name: string | null
+  checked_in_by_name: string | null
+  answers: { question: string; answer: Answer }[]
 }
 
-// Auth types
-export interface LoginRequest {
-  email: string;
-  password: string;
+export interface Group {
+  id: string
+  name: string
+  payer_name: string
+  payer_phone: string
+  members: CamperRow[]
+  total_amount: number
+  outstanding_balance: number
 }
 
-export interface RegisterRequest {
-  email: string;
-  password: string;
-  full_name: string;
-  role?: 'camp_manager' | 'volunteer';
+export interface WaitlistEntry {
+  id: string
+  name: string
+  phone: string
+  status: "waiting" | "offered" | "expired" | "joined"
+  link_name: string | null
+  joined_list_at: string
+  offer_expires_at: string | null
 }
 
-export interface LoginResponse {
-  access_token: string;
-  refresh_token: string;
-  user: User;
-  expires_in: number;
+export type MealTime = "breakfast" | "lunch" | "supper" | "snacks"
+
+export interface Meal {
+  id: string
+  name: string
+  category: MealTime
+  vendor: string
+  date: string
+  quantity: number
+  served: number
+  left: number
 }
 
-// Create camp request
-export interface CreateCampRequest {
-  name: string;
-  start_date: string;
-  end_date: string;
-  location: string;
-  base_fee: string;
-  capacity: number;
-  description: string;
-  registration_deadline: string;
+export interface ServeResult {
+  result: "served" | "already_served" | "none_left" | "not_registered" | "unknown"
+  camper: CamperRow | null
+  served: number
+  left: number
 }
 
-// Category with calculated fee
-export interface CategoryWithFee {
-  id: string;
-  name: string;
-  discount_percentage: string;
-  discount_amount: string;
-  calculated_fee: string;
+export interface Plate {
+  id: string
+  camper_name: string
+  camper_code: string
+  served_at: string
 }
 
-// Public registration form data
-export interface PublicRegistrationData {
-  camp: {
-    id: string;
-    name: string;
-    start_date: string;
-    end_date: string;
-    location: string;
-    base_fee: string;
-    description: string;
-    registration_deadline: string;
-  };
-  churches: Church[];
-  categories: CategoryWithFee[];
-  custom_fields: CustomField[];
-  link_info?: {
-    name: string;
-    expires_at?: string;
-    usage_count: number;
-    usage_limit?: number;
-    form_description?: string;
-  };
-  registration_link?: {
-    allowed_categories: string[];
-    name: string;
-    expires_at?: string;
-    usage_count: number;
-    usage_limit?: number;
-    form_description?: string;
-  };
+export type SessionKind = "service" | "teaching" | "workshop" | "activity" | "meal" | "free_time"
+
+export interface ProgramSession {
+  id: string
+  title: string
+  kind: SessionKind
+  venue: string | null
+  audience: string | null
+  notes: string | null
+  starts_at: string
+  ends_at: string
 }
 
-// Registration form submission data
-export interface RegistrationFormData {
-  surname: string;
-  middle_name: string;
-  last_name: string;
-  sex: string;
-  age: number;
-  email?: string;
-  phone_number: string;
-  emergency_contact_name: string;
-  emergency_contact_phone: string;
-  church_id: string;
-  category_id: string;
-  custom_field_responses: Record<string, any>;
+export interface Overview {
+  capacity: number
+  places_left: number
+  registered: number
+  checked_in: number
+  pending: number
+  waiting: number
+  churches: number
+  without_room: number
+  beds: number
+  day: string
+  meals: Meal[]
+  sessions: ProgramSession[]
+  newest: CamperRow[]
+  money: { expected: number; received: number; owing: number; campers_owing: number } | null
 }
 
-// Registration link status
-export interface RegistrationLinkStatus {
-  is_valid: boolean;
-  camp_name: string;
-  link_name: string;
-  expires_at?: string;
-  usage_count: number;
-  usage_limit?: number;
-  registration_deadline: string;
-  camp_capacity: number;
-  current_registrations: number;
+export interface Payment {
+  id: string
+  amount: number
+  payment_date: string
+  payment_channel: string
+  payment_reference: string | null
+  recorded_by: string
+  is_void: boolean
+  void_reason: string | null
+  registrations: { id: string; camper_name: string }[]
 }
 
-// Camp statistics
-export interface CampStats {
-  total_registrations: number;
-  total_revenue: string;
-  paid_registrations: number;
-  unpaid_registrations: number;
-  checked_in_count: number;
-  capacity_utilization: number;
-  registration_by_category: Record<string, number>;
-  registration_by_church: Record<string, number>;
+export interface LedgerEntry {
+  id: string
+  amount: Amount
+  transaction_type: "income" | "expense"
+  transaction_category: string
+  date: string
+  description: string
+  reference_number: string
+  payment_method: string
+  received_by: string
+  recorded_by: string | null
+  approved_by: string | null
+  delete_reason?: string | null
+  deleted_by?: string | null
+  deleted_at?: string | null
 }
 
-// Inventory types
-export interface InventoryItem {
-  id: string;
-  camp_id: string;
-  name: string;
-  description: string;
-  inventory_type: 'shirts' | 'books' | 'food' | 'equipment' | 'supplies' | 'other';
-  quantity: number;
-  cost: number;
-  is_deleted: boolean;
-  created_at: string;
-  updated_at: string;
+export interface CountedTwice {
+  repeat: LedgerEntry
+  original: LedgerEntry
 }
 
-export interface CreateInventoryRequest {
-  name: string;
-  description: string;
-  inventory_type: 'shirts' | 'books' | 'food' | 'equipment' | 'supplies' | 'other';
-  quantity: number;
-  cost: number;
-}
-
-// Purchase types
-export interface PurchaseItem {
-  inventory_id: string;
-  quantity: number;
-}
-
-export interface Purchase {
-  id: string;
-  camp_id: string;
-  amount: number;
-  camper_name: string | null;
-  inventory_ids: string;
-  is_item_supplied: boolean;
-  items: PurchaseItem[];
-  purchase_date: string;
-  sold_by: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CreatePurchaseRequest {
-  amount: string;
-  camper_name: string | null;
-  inventory_ids: string;
-  is_item_supplied: boolean;
-  items: PurchaseItem[];
-}
-
-// Pledge types
 export interface Pledge {
-  id: string;
-  camp_id: string;
-  camper_id: string;
-  camper_name: string;
-  camper_code: string;
-  camper_phone_number: string;
-  amount: number;
-  fulfilled_amount: number;
-  outstanding_balance: number;
-  fulfillment_percentage: number;
-  is_fully_fulfilled: boolean;
-  status: 'pending' | 'fulfilled' | 'cancelled';
-  pledge_date: string;
-  notes?: string;
-  fulfillments?: PledgeFulfillment[];
-  created_at: string;
-  updated_at: string;
+  id: string
+  amount: Amount
+  fulfilled_amount: Amount
+  outstanding_balance: Amount
+  fulfillment_percentage: number
+  pledge_date: string
+  camper_id: string
+  camper_name: string
+  camper_code: string
+  camper_phone_number: string
+  status: "pending" | "fulfilled" | "cancelled"
+  notes: string | null
 }
 
-export interface PledgeFulfillment {
-  id: string;
-  pledge_id: string;
-  amount: number;
-  fulfillment_date: string;
-  payment_method: 'momo' | 'cash' | 'cheque' | 'bank_transfer' | 'card';
-  recorded_by: string;
-  reference_number?: string;
-  notes?: string;
-  camp_id: string;
-  created_at: string;
-  updated_at: string;
+export interface PledgePayment {
+  id: string
+  amount: Amount
+  fulfillment_date: string
+  payment_method: string
+  reference_number: string | null
 }
 
-export interface CreatePledgeRequest {
-  amount: string;
-  camper_id: string;
-  status: 'pending';
-  notes?: string;
+export interface StockItem {
+  id: string
+  name: string
+  description: string | null
+  inventory_type: string
+  cost: Amount
+  quantity: number
 }
 
-export interface CreatePledgeFulfillmentRequest {
-  amount: string;
-  payment_method: 'momo' | 'cash' | 'cheque' | 'bank_transfer' | 'card';
-  reference_number?: string;
-  notes?: string;
+export interface Sale {
+  id: string
+  amount: Amount
+  purchase_date: string
+  items: { inventory_id: string; quantity: number }[]
+  sold_by: string
+  camper_name: string | null
+  is_item_supplied: boolean
+}
+
+export interface NewRoom {
+  hostel_name: string
+  block?: string | null
+  room_number: string
+  room_gender: Sex
+  room_capacity: number
+  extra_beds?: number
+}
+
+export interface Room extends NewRoom {
+  id: string
+  extra_beds: number
+  is_special_room: boolean
+  is_damaged: boolean
+  misc_info: string | null
+  current_occupancy: number
+  available_capacity: number
+  is_full: boolean
+}
+
+export interface RoomAllocation {
+  id: string
+  room_id: string
+  registration_id: string
+  is_active: boolean
+  registration?: { surname: string; last_name: string; camper_code: string; sex: Sex }
+}
+
+export interface CampJob {
+  camp_id: string
+  camp_name: string
+  job: string
+  permissions: Permission[]
+  access_ends: string
+  has_ended: boolean
+}
+
+export interface TeamMember {
+  id: string
+  full_name: string
+  phone: string | null
+  email: string | null
+  is_manager: boolean
+  is_invited: boolean
+  last_sign_in_at: string | null
+  jobs: CampJob[]
+}
+
+export interface HistoryEntry {
+  id: string
+  action: string
+  subject_id: string
+  reason: string | null
+  before: Record<string, unknown> | null
+  after: Record<string, unknown> | null
+  by: string | null
+  at: string
+}
+
+export interface SignUpForm {
+  state: "open" | "closed" | "full"
+  camp: Pick<Camp, "id" | "name" | "location" | "description" | "start_date" | "end_date" | "registration_deadline">
+  organisation: Brand
+  link: { name: string; description: string | null; needs_approval: boolean } | null
+  churches: Church[]
+  categories: { id: string; name: string; is_default: boolean; price: string }[]
+  questions: Question[]
+}
+
+export interface Receipt {
+  campers: { name: string; camper_code: string | null; status: CamperStatus; total_amount: number }[]
+  total_amount: number
+}
+
+/** What a camper sees about themselves. */
+export interface MyRegistration extends PersonDetails {
+  id: string
+  camper_code: string
+  status: CamperStatus
+  has_checked_in: boolean
+  total_amount: Amount
+  total_payments: number
+  outstanding_balance: number
+  church: Church
+  category_name: string
+  room: string | null
+  program: ProgramSession[]
+  payments: { id: string; amount: number; payment_date: string; payment_channel: string; payment_reference: string | null }[]
+  camp: Pick<Camp, "id" | "name" | "location" | "start_date" | "end_date"> & { organisation: Brand }
 }
