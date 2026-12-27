@@ -1,7 +1,7 @@
 import { AxiosError } from "axios"
 import { describe, expect, it, vi } from "vitest"
 import { DROPPED, Refusal, server } from "@/test/server"
-import { api, camperSession, errorCode, errorStatus, errorText, publicApi, staffTokens, whenSignedOut } from "./api"
+import { api, camperSession, errorStatus, errorText, publicApi, staffTokens, whenSignedOut } from "./api"
 
 const problem = (promise: Promise<unknown>) => promise.then(() => { throw new Error("It should have been refused") }, (error: unknown) => error)
 
@@ -86,9 +86,9 @@ describe("what people are told", () => {
     expect([errorText(new AxiosError("x", "y", undefined, null, { data: "<html>", status: 502 } as never)), errorText("?"), errorText(new Error("Line 2 is wrong"))])
       .toEqual(["Something went wrong. Try again.", "Something went wrong. Try again.", "Line 2 is wrong"])
   })
-  it("gives the code and status of a refusal, and nothing for other errors", async () => {
+  it("gives the status of a refusal, and nothing for other errors", async () => {
     server.on("GET /x", new Refusal(409, "Full", "CAMP_FULL"))
     const error = await problem(api.get("/x"))
-    expect([errorCode(error), errorStatus(error), errorCode(new Error()), errorStatus(null)]).toEqual(["CAMP_FULL", 409, undefined, undefined])
+    expect([errorStatus(error), errorStatus(new Error()), errorStatus(null)]).toEqual([409, undefined, undefined])
   })
 })

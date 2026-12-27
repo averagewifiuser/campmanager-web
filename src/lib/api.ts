@@ -131,10 +131,6 @@ export function errorText(error: unknown): string {
   return fieldProblem(answer?.details) ?? answer?.message ?? NO_REASON
 }
 
-export function errorCode(error: unknown): string | undefined {
-  return isAxiosError(error) ? error.response?.data?.data?.code : undefined
-}
-
 export function errorStatus(error: unknown): number | undefined {
   return isAxiosError(error) ? error.response?.status : undefined
 }

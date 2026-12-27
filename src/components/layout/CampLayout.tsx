@@ -5,7 +5,7 @@ import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router-
 import { ButtonLink } from "@/components/ui/button"
 import { Empty, TabLinks } from "@/components/ui/kit"
 import { usePageTitle } from "@/hooks/usePageTitle"
-import { type Needs, SECTIONS, type Section, campPath, firstPage, sectionsFor, tabsFor } from "@/lib/access"
+import { type Needs, SECTIONS, type Section, campPath, firstPage, sectionOf, sectionsFor, tabsFor } from "@/lib/access"
 import { useAuth, useUser } from "@/lib/auth"
 import { CampContext, useCamp } from "@/lib/camp"
 import { dayRange } from "@/lib/format"
@@ -95,6 +95,6 @@ export function Only({ needs }: { needs: Needs }) {
 /** The tabs of one section, leaving out the ones this person cannot open. */
 export function SectionTabs({ section }: { section: string }) {
   const camp = useCamp()
-  const found = SECTIONS.find((one) => one.key === section)!
+  const found = sectionOf(section)
   return <TabLinks label={`${found.label} pages`} items={tabsFor(camp, found).map((tab) => ({ to: camp.to(tab.path), label: tab.label }))} />
 }
