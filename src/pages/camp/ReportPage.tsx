@@ -118,6 +118,12 @@ const SECTIONS: {
     render: (r, i) => <FoodSection food={r.food} index={i} />,
   },
   {
+    key: "churches",
+    label: "Church participation",
+    render: (r, i) => <ChurchesSection churches={r.churches} index={i} />,
+  },
+  // Last, because it hides itself when nothing is missing
+  {
     key: "dataQuality",
     label: "Gaps in the record",
     render: (r, i) => (
@@ -128,11 +134,6 @@ const SECTIONS: {
         index={i}
       />
     ),
-  },
-  {
-    key: "churches",
-    label: "Church participation",
-    render: (r, i) => <ChurchesSection churches={r.churches} index={i} />,
   },
 ];
 
